@@ -698,18 +698,22 @@ const curVoice=()=>(S.cfg.voice&&(!S.cfg.voice.startsWith('piper:')||piperOK())&
 const bestLocal=()=>voices[0]&&sc(voices[0])>=9?voices[0]:null;
 try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if($('#edOv').classList.contains('on')&&S.tab==='settings')renderEd()}}catch(e){}
 function stopTalk(){try{window.FlemishTTS?.stop()}catch(e){}document.querySelectorAll('.spk').forEach(b=>b.classList.remove('loading'));try{speechSynthesis.cancel()}catch(e){}try{tts?.stop()}catch(e){}talkUI(false)}
+// how a name should sound: only the voice hears this spelling, the screen keeps the real name
+const SAYAS_DEF={Deborah:'Déborah'};
+const sayAs=()=>({...SAYAS_DEF,...(S.cfg.sayAs||{})});
+function fixSay(t){const m=sayAs();for(const w in m)if(m[w])t=t.replace(new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','g'),m[w]);return t}
 function speak(lines,force){if(typeof lines==='string')lines=[lines];lines=lines.filter(Boolean);if(!lines.length)return;
   if(speaking&&!force){stopTalk();return}stopTalk();
   const cv0=curVoice();
   if(cv0.startsWith('az:')&&window.FlemishTTS?.sayCloud){const T0=window.FlemishTTS;T0.unlock();talkUI(true);let at=-1;
-    T0.sayCloud(lines,{url:S.tts.url,key:S.tts.key,voice:cv0.slice(3),speed:+S.cfg.rate||.88,onLine:i=>{at=i;hl(LINEIDS[lines[i]])}})
+    T0.sayCloud(lines.map(fixSay),{url:S.tts.url,key:S.tts.key,voice:cv0.slice(3),speed:+S.cfg.rate||.88,onLine:i=>{at=i;hl(LINEIDS[lines[i]])}})
      .then(()=>talkUI(false),()=>{if(!speaking)return;const rest=lines.slice(at+1);talkUI(false);if(rest.length)speakPiper(rest)});return}
   if(cv0.startsWith('piper:')){speakPiper(lines,cv0.slice(6));return}
   speakLocal(lines)}
 // ask the online voice for today's story in advance, so 🔊 starts at once
-function warmNow(){try{const cv=curVoice();if(!cv.startsWith('az:')||!S.tts?.url||!window.FlemishTTS?.warmCloud||speaking)return;window.FlemishTTS.warmCloud(sayNow(),{url:S.tts.url,key:S.tts.key,voice:cv.slice(3),speed:+S.cfg.rate||.88})}catch(e){}}
+function warmNow(){try{const cv=curVoice();if(!cv.startsWith('az:')||!S.tts?.url||!window.FlemishTTS?.warmCloud||speaking)return;window.FlemishTTS.warmCloud(sayNow().map(fixSay),{url:S.tts.url,key:S.tts.key,voice:cv.slice(3),speed:+S.cfg.rate||.88})}catch(e){}}
 function speakPiper(lines,voice){const T0=window.FlemishTTS;if(!T0){speakLocal(lines);return}T0.unlock();talkUI(true);const sb=document.querySelectorAll('.spk');
-    T0.say(lines,{voice:voice||'nathalie',speed:+S.cfg.rate||.88,onLine:i=>hl(LINEIDS[lines[i]]),progress:p=>sb.forEach(b=>{b.classList.toggle('loading',p<1);b.style.setProperty('--p',Math.round(p*100))})})
+    T0.say(lines.map(fixSay),{voice:voice||'nathalie',speed:+S.cfg.rate||.88,onLine:i=>hl(LINEIDS[lines[i]]),progress:p=>sb.forEach(b=>{b.classList.toggle('loading',p<1);b.style.setProperty('--p',Math.round(p*100))})})
      .catch(()=>{S.piperFail=true}).finally(()=>{sb.forEach(b=>b.classList.remove('loading'));talkUI(false)})}
 function speakLocal(lines){
   const bl=bestLocal(),saved=S.cfg.voice&&(S.cfg.voice.startsWith('claude:')?tts:voices.some(x=>'local:'+x.voiceURI===S.cfg.voice))?S.cfg.voice:'';
@@ -894,6 +898,10 @@ function renderEd(){const T=t(),F=S.form,d=parse(S.sel),its=itemsAll(d);
     <div class="row" style="margin-top:12px"><label>${T.wakeT}<br><input type="time" id="cWake" value="${hhmm(wakeM())}"></label><label>${T.sleepT}<br><input type="time" id="cSleep" value="${hhmm(sleepM())}"></label></div>
     <label class="f">${T.voice}</label><div class="pick">${(azOK()?AZ:[]).concat(piperOK()?PIPER:[]).concat(voices.filter(v=>sc(v)>=9).map(v=>['local:'+v.voiceURI,'★ '+v.name])).concat(tts?CLAUDE_VOICES.map(v=>['claude:'+v,'Claude · '+v]):[],voices.filter(v=>sc(v)<9).map(v=>['local:'+v.voiceURI,v.name])).map(([id,n])=>`<button data-voice="${esc(id)}" ${pressed(curVoice()===id)}><span>▶ ${esc(n)}</span></button>`).join('')||`<p class="note">${T.novoice}</p>`}</div>
     <p class="note">${tts?T.vGood:T.vNo}</p>
+    <label class="f">🗣️ Uitspraak van namen</label><p class="note" style="margin:0 0 6px">Spreekt de stem een naam raar uit? Schrijf hoe hij moet klinken en tik op ▶. Op het scherm blijft de echte naam staan.</p>
+    ${[...new Set(['Deborah',...Object.keys(sayAs())])].map(w=>`<div class="row" style="align-items:center;gap:8px;margin:4px 0"><b style="min-width:90px">${esc(w)}</b><input type="text" class="grow" data-sayas="${esc(w)}" value="${esc(sayAs()[w]||'')}" placeholder="${esc(w)}"><button class="btn ghost" data-saytest="${esc(w)}">▶</button></div>`).join('')}
+    ${['Déborah','Débora','Debora','Debóra','Deebora'].map(v=>`<button class="btn ghost" style="margin:3px" data-sayset="${v}">▶ ${v}</button>`).join('')}
+    <div class="row" style="gap:8px;margin-top:6px"><input type="text" class="grow" id="sayNewW" placeholder="Andere naam, bv. Akabe"><button class="btn" id="sayNewB">+</button></div>
     <details class="card" style="margin-top:10px"${S.tts&&S.tts.url?'':' open'}><summary><b>🌐 ${T.azT}</b> ${azOK()?'✅':''}</summary><p class="note">${T.azH}</p>
     <label class="f" for="azUrl">${T.azU}</label><input type="url" id="azUrl" style="width:100%" value="${esc(S.tts?.url||'')}" placeholder="https://script.google.com/macros/s/…/exec">
     <label class="f" for="azKey">${T.azK}</label><input type="text" id="azKey" style="width:100%" value="${esc(S.tts?.key||'')}" autocomplete="off"></details>
@@ -1005,6 +1013,9 @@ ed.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(D.x){$('#edOv').classList.remove('on');return}
   if(D.tab){S.tab=D.tab;renderEd();return}
   if(D.openplan){openEd('plan',D.openplan);return}
+  if(D.saytest){speak([`Dag ${D.saytest}!`],true);return}
+  if(D.sayset){S.cfg={...S.cfg,sayAs:{...(S.cfg.sayAs||{}),Deborah:D.sayset}};speak(['Dag Deborah! Morgen is het vrijdag.'],true);renderEd();return cfgSet({sayAs:S.cfg.sayAs})}
+  if(b.id==='sayNewB'){const w=($('#sayNewW')?.value||'').trim();if(w){S.cfg={...S.cfg,sayAs:{...(S.cfg.sayAs||{}),[w]:w}};renderEd();return cfgSet({sayAs:S.cfg.sayAs})}return}
   if(D.wkdo){S.tab='care';S.claimOpen=D.wkdo;S.claimEdit=null;S.cform=null;if(!S.careExtra.includes(D.wkdo))S.careExtra.push(D.wkdo);renderEd();return}
   if(D.wkdef&&S.db){const d=parse(S.sel),dw=d.getDay(),wv=hhmm(wakeM(d)),sv=hhmm(sleepM(d));
     return w(async()=>{await S.db.doc('config/main').set({...S.cfg,wakeW:{...(S.cfg.wakeW||{}),[dw]:wv},sleepW:{...(S.cfg.sleepW||{}),[dw]:sv}});if(S.days[S.sel])await S.db.doc('days/'+S.sel).delete();flash(t().saved)})}
@@ -1123,6 +1134,7 @@ ed.addEventListener('input',e=>{const el=e.target,F=S.form;if(el.id==='nText')S.
   if(S.lform){const m={lFrom:'from',lTo:'to',lDid:'did',lKm:'km',lCost:'cost',lCostNote:'costNote',lDate:'date',lWho:'uid'}[el.id];if(m)S.lform[m]=el.value}});
 let azT=null;ed.addEventListener('input',e=>{const el=e.target;if((el.id==='azUrl'||el.id==='azKey')&&S.isAdmin){clearTimeout(azT);azT=setTimeout(()=>el.dispatchEvent(new Event('change',{bubbles:true})),900)}});
 ed.addEventListener('change',async e=>{const el=e.target,D=el.dataset;
+  if(D.sayas!==undefined){S.cfg={...S.cfg,sayAs:{...(S.cfg.sayAs||{}),[D.sayas]:el.value.trim()}};return cfgSet({sayAs:S.cfg.sayAs})}
   if(D.vset&&S.isAdmin)return cfgSet({vol:{...vcfg(),[D.vset]:num(el.value)}});
   if(el.id==='lWho'&&S.lform){S.lform.uid=el.value;S.lform.name=S.members[el.value]?.name||'';return}
   if((el.id==='cFrom'||el.id==='cTo')&&S.cform){renderEd();return}
