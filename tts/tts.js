@@ -115,7 +115,7 @@ window.FlemishTTS = (() => {
     const job = (async () => {
       let store = null, req = null;
       try { store = await caches.open('bijtje-voice-1'); req = new Request('https://bijtje.local/v/' + encodeURIComponent(id)); const hit = await store.match(req); if (hit) return decode(await hit.arrayBuffer()); } catch (e) { store = null; }
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
       let j;
       try {
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key, voice, speed, text }), signal: ctl.signal });
@@ -142,10 +142,10 @@ window.FlemishTTS = (() => {
   // version time out and fall back to the robotic offline voice. So: small pieces of one or two
   // sentences, all asked at once, played one after the other with a short calm pause between them.
   // A piece is one part of the story: the greeting, then each day on its own. That keeps one
-  // natural melody per day and puts the pauses where a person would pause anyway.
+  // natural melody and puts the longer pauses where a new day starts.
   const PAUSE = .45, DAYSTART = /^(Morgen is het|Dan is het|Nog \d+ keer slapen|Vandaag|Mañana|Tomorrow)/;
   function pieces(lines) { const chunks = [];
-    lines.forEach((t, i) => { const c = chunks[chunks.length - 1], cap = chunks.length === 1 ? 170 : 330;
+    lines.forEach((t, i) => { const c = chunks[chunks.length - 1], cap = 190;
       if (c && !DAYSTART.test(t) && c.text.length + t.length < cap) { c.text += ' ' + t; c.idx.push(i); } else chunks.push({ text: t, idx: [i] }); });
     return chunks; }
   async function getPiece(url, key, voice, speed, text) {
@@ -158,13 +158,13 @@ window.FlemishTTS = (() => {
     try {
       for (let n = 0; n < chunks.length; n++) {
         const c = chunks[n]; let buf;
-        try { buf = await jobs[n]; } catch (e) { if (n === 0) throw e; continue; }   // only the first piece may hand over to the offline voice
+        buf = await jobs[n];   // if a piece cannot be made, the app reads the rest with the offline voice; nothing is skipped
         if (my !== gen) return;
         const total = c.text.length; let pos = 0;
         timers = c.idx.map(i => { const at = pos / total * buf.duration * 1000; pos += lines[i].length + 1;
           return setTimeout(() => { if (my === gen) try { onLine && onLine(i); } catch (e) {} }, at); });
         await playBuf(buf, my); if (my !== gen) return;
-        if (n + 1 < chunks.length) await playPcm(new Float32Array(Math.round(24000 * PAUSE)), 24000, my);
+        if (n + 1 < chunks.length) await playPcm(new Float32Array(Math.round(24000 * (DAYSTART.test(lines[chunks[n + 1].idx[0]]) ? PAUSE : .2))), 24000, my);
       }
     } finally { timers.forEach(clearTimeout); }
   }
