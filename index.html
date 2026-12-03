@@ -311,7 +311,7 @@ input[type=time]{max-width:none;min-width:9ch}
 <script src="fb/firebase-app-compat.js"></script>
 <script src="fb/firebase-auth-compat.js"></script>
 <script src="fb/firebase-firestore-compat.js"></script>
-<script src="tts/tts.js?v=6" defer></script>
+<script src="tts/tts.js?v=7" defer></script>
 </head>
 <body>
 <main class="wrap"><section class="band"><div class="nowwrap"><button class="now" id="now" style="--c:#ccc;--k:#2b2118" aria-label="Nu"></button><button class="spk" id="spkNow" aria-label="Voorlezen">🔊</button></div></section>
@@ -689,9 +689,10 @@ function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>v.lang.re
 const sc=v=>{const n=v.name+' '+v.voiceURI;return (v.lang.replace('_','-')===LANG()?4:0)+(/natural|neural/i.test(n)?10:0)+(/premium|verbeterd|enhanced|siri/i.test(n)?7:0)+(/online/i.test(n)?3:0)+(/google/i.test(n)?2:0)+(/dena|ellen/i.test(n)?2:0)+(/compact|espeak|eloquence|desktop|super-compact/i.test(n)?-6:0)};
 const PIPER=[['piper:nathalie','★ Nathalie · Vlaams'],['piper:rdh','★ Rdh · Vlaams']];
 const piperOK=()=>!!window.FlemishTTS&&(S.cfg.lang||'nl')==='nl';
-const AZ=[['az:dena','★ Dena · Vlaams (online)'],['az:arnaud','★ Arnaud · Vlaams (online)']];
+// Google Chirp 3 HD (nl-BE): the most natural voices; Azure Dena/Arnaud stay as the next choice
+const AZ=[...['Aoede','Kore','Leda','Zephyr','Achernar','Sulafat','Vindemiatrix','Despina','Callirrhoe','Autonoe','Erinome','Laomedeia'].map(n=>['az:chirp-'+n,'✨ '+n+' · Vlaams (Google)']),['az:dena','★ Dena · Vlaams (online)'],['az:arnaud','★ Arnaud · Vlaams (online)']];
 const azOK=()=>piperOK()&&!!(S.tts&&S.tts.url&&S.tts.key);
-const curVoice=()=>(S.cfg.voice&&(!S.cfg.voice.startsWith('piper:')||piperOK())&&(!S.cfg.voice.startsWith('az:')||azOK())?S.cfg.voice:'')||(azOK()?'az:dena':'')||(piperOK()?'piper:nathalie':'')||(bestLocal()?'local:'+bestLocal().voiceURI:(tts?'claude:airy':'local:'+(voices[0]?.voiceURI||'')));
+const curVoice=()=>(S.cfg.voice&&(!S.cfg.voice.startsWith('piper:')||piperOK())&&(!S.cfg.voice.startsWith('az:')||azOK())?S.cfg.voice:'')||(azOK()?'az:chirp-Aoede':'')||(piperOK()?'piper:nathalie':'')||(bestLocal()?'local:'+bestLocal().voiceURI:(tts?'claude:airy':'local:'+(voices[0]?.voiceURI||'')));
 const bestLocal=()=>voices[0]&&sc(voices[0])>=9?voices[0]:null;
 try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if($('#edOv').classList.contains('on')&&S.tab==='settings')renderEd()}}catch(e){}
 function stopTalk(){try{window.FlemishTTS?.stop()}catch(e){}document.querySelectorAll('.spk').forEach(b=>b.classList.remove('loading'));try{speechSynthesis.cancel()}catch(e){}try{tts?.stop()}catch(e){}talkUI(false)}
