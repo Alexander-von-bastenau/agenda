@@ -311,7 +311,7 @@ input[type=time]{max-width:none;min-width:9ch}
 <script src="fb/firebase-app-compat.js"></script>
 <script src="fb/firebase-auth-compat.js"></script>
 <script src="fb/firebase-firestore-compat.js"></script>
-<script src="tts/tts.js?v=3" defer></script>
+<script src="tts/tts.js?v=4" defer></script>
 </head>
 <body>
 <main class="wrap"><section class="band"><div class="nowwrap"><button class="now" id="now" style="--c:#ccc;--k:#2b2118" aria-label="Nu"></button><button class="spk" id="spkNow" aria-label="Voorlezen">🔊</button></div></section>
@@ -703,6 +703,8 @@ function speak(lines,force){if(typeof lines==='string')lines=[lines];lines=lines
      .then(()=>talkUI(false),()=>{if(!speaking)return;const rest=lines.slice(at+1);talkUI(false);if(rest.length)speakPiper(rest)});return}
   if(cv0.startsWith('piper:')){speakPiper(lines,cv0.slice(6));return}
   speakLocal(lines)}
+// ask the online voice for today's story in advance, so 🔊 starts at once
+function warmNow(){try{const cv=curVoice();if(!cv.startsWith('az:')||!S.tts?.url||!window.FlemishTTS?.warmCloud||speaking)return;window.FlemishTTS.warmCloud(sayNow(),{url:S.tts.url,key:S.tts.key,voice:cv.slice(3),speed:+S.cfg.rate||.88})}catch(e){}}
 function speakPiper(lines,voice){const T0=window.FlemishTTS;if(!T0){speakLocal(lines);return}T0.unlock();talkUI(true);const sb=document.querySelectorAll('.spk');
     T0.say(lines,{voice:voice||'nathalie',speed:+S.cfg.rate||.88,onLine:i=>hl(LINEIDS[lines[i]]),progress:p=>sb.forEach(b=>{b.classList.toggle('loading',p<1);b.style.setProperty('--p',Math.round(p*100))})})
      .catch(()=>{S.piperFail=true}).finally(()=>{sb.forEach(b=>b.classList.remove('loading'));talkUI(false)})}
@@ -1219,7 +1221,8 @@ const FB={apiKey:"AIzaSyDnz1i5xpoNL34Bzqy0TeHBYy8-7FPaez4",authDomain:"agenda-de
   db.collection('days').onSnapshot(s=>{S.days=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));render();done(s)},fail);
   db.collection('notes').orderBy('at','desc').limit(200).onSnapshot(s=>{S.notes=s.docs.map(d=>({id:d.id,...d.data()}));render();done(s)},fail);
   db.doc('config/main').onSnapshot(s=>{S.cfg=s.exists?{...s.data()}:{};render();done(s)},fail);
-  db.doc('config/tts').onSnapshot(s=>{S.tts=s.exists?{...s.data()}:null;render()},()=>{});
+  db.doc('config/tts').onSnapshot(s=>{S.tts=s.exists?{...s.data()}:null;render();setTimeout(warmNow,2500)},()=>{});
+  setInterval(warmNow,10*60*1000);
   db.collection('claims').onSnapshot(s=>{S.claimList=s.docs.map(d=>({id:d.id,...d.data(),date:d.data().date||d.id}));render();logLink()},()=>{});
   if(S.canWrite)(S.isAdmin?db.collection('logs'):db.collection('logs').where('uid','==',uid)).onSnapshot(s=>{S.logs=s.docs.map(d=>({id:d.id,...d.data()}));render();logLink()},()=>{});
   db.collection('members').onSnapshot(s=>{S.members=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));for(const [id,x] of Object.entries(S.members))S.names[id]=x.name||'';

@@ -115,7 +115,7 @@ window.FlemishTTS = (() => {
     const job = (async () => {
       let store = null, req = null;
       try { store = await caches.open('bijtje-voice-1'); req = new Request('https://bijtje.local/v/' + encodeURIComponent(id)); const hit = await store.match(req); if (hit) return decode(await hit.arrayBuffer()); } catch (e) { store = null; }
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
       let j;
       try {
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key, voice, speed, text }), signal: ctl.signal });
@@ -138,25 +138,37 @@ window.FlemishTTS = (() => {
       s.onended = () => res(); src = s; s.start();
     });
   }
-  // Whole sentences go to Azure together (one request per ~550 characters), so the voice keeps
-  // one natural melody and flows; the highlight follows along by estimated position in the text.
-  async function sayCloud(lines, { url, key, voice = 'dena', speed = .9, onLine } = {}) {
-    const my = ++gen, chunks = [];
+  // Azure needs ~2-5 s for one or two sentences but 30+ s for a long text, which made the old
+  // version time out and fall back to the robotic offline voice. So: small pieces of one or two
+  // sentences, all asked at once, played one after the other with a short calm pause between them.
+  const PIECE = 170, PAUSE = .32;
+  function pieces(lines) { const chunks = [];
     lines.forEach((t, i) => { const c = chunks[chunks.length - 1];
-      if (c && c.text.length + t.length < 550) { c.text += ' ' + t; c.idx.push(i); } else chunks.push({ text: t, idx: [i] }); });
-    const jobs = chunks.map(c => cloudGet(url, key, voice, speed, c.text));
-    jobs.forEach(j => j.catch(() => {}));
+      if (c && c.text.length + t.length < PIECE && c.idx.length < 2) { c.text += ' ' + t; c.idx.push(i); } else chunks.push({ text: t, idx: [i] }); });
+    return chunks; }
+  async function getPiece(url, key, voice, speed, text) {
+    for (let k = 0; k < 2; k++) { try { return await cloudGet(url, key, voice, speed, text); } catch (e) { if (k) throw e; } } }
+  async function sayCloud(lines, { url, key, voice = 'dena', speed = .9, onLine } = {}) {
+    const my = ++gen, chunks = pieces(lines);
+    const jobs = chunks.map(c => getPiece(url, key, voice, speed, c.text));
+    jobs.forEach(j => j && j.catch && j.catch(() => {}));
     let timers = [];
     try {
-      for (const c of chunks) {
-        const buf = await jobs[chunks.indexOf(c)]; if (my !== gen) return;
+      for (let n = 0; n < chunks.length; n++) {
+        const c = chunks[n]; let buf;
+        try { buf = await jobs[n]; } catch (e) { if (n === 0) throw e; continue; }   // only the first piece may hand over to the offline voice
+        if (my !== gen) return;
         const total = c.text.length; let pos = 0;
         timers = c.idx.map(i => { const at = pos / total * buf.duration * 1000; pos += lines[i].length + 1;
           return setTimeout(() => { if (my === gen) try { onLine && onLine(i); } catch (e) {} }, at); });
         await playBuf(buf, my); if (my !== gen) return;
+        if (n + 1 < chunks.length) await playPcm(new Float32Array(Math.round(24000 * PAUSE)), 24000, my);
       }
     } finally { timers.forEach(clearTimeout); }
   }
+  // fetch the audio ahead of time (when the page opens), so the button speaks at once
+  function warmCloud(lines, { url, key, voice = 'dena', speed = .9 } = {}) {
+    if (!url || !key) return; pieces(lines).forEach(c => cloudGet(url, key, voice, speed, c.text).catch(() => {})); }
   function stop() { gen++; try { src && src.stop(); } catch (e) {} }
-  return { say, sayCloud, stop, unlock, load, ready: () => !!sess, test: async (t, v = 'nathalie') => { await load(v); return synth(t, .9); } };
+  return { say, sayCloud, warmCloud, stop, unlock, load, ready: () => !!sess, test: async (t, v = 'nathalie') => { await load(v); return synth(t, .9); } };
 })();

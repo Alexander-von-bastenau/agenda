@@ -28,7 +28,10 @@ function doPost(e) {
     if (hit) return out({ ok: true, audio: hit, cached: true });
 
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const ssml = `<speak version="1.0" xml:lang="nl-BE"><voice name="${voice}"><prosody rate="${rate}">${esc(text)}</prosody></voice></speak>`;
+    // calm and soft: a little lower, short natural pauses between sentences and after commas
+    const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="nl-BE"><voice name="${voice}">` +
+      `<mstts:silence type="Sentenceboundary" value="380ms"/><mstts:silence type="Comma-exact" value="180ms"/>` +
+      `<prosody rate="${rate}" pitch="-3%" volume="-10%">${esc(text)}</prosody></voice></speak>`;
     const r = UrlFetchApp.fetch(`https://${p.getProperty('AZURE_REGION')}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'post', contentType: 'application/ssml+xml', payload: ssml, muteHttpExceptions: true,
       headers: {
