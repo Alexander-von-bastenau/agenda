@@ -414,6 +414,8 @@ const sp=()=>SP[S.cfg.lang]||SP.nl;
 // part of the day instead of clock times: voormiddag, middag, namiddag, avond
 const podOf=m=>m<690?'vm':m<810?'md':m<1080?'nm':'av';
 const actSay=a=>ACT[a]?.[t().ai]||'';
+// where she sleeps, said short: "in Viane" instead of "in Viane, in je leefgroep"
+const slSay=id=>S.places[id]?.sleepSay||plSay(id);
 const plSay=id=>{const p=S.places[id];const o=ownerOf(p);if(p&&!p.say&&o)return S.cfg.lang==='en'?`at ${o.name}'s house`:S.cfg.lang==='es'?`en casa de ${o.name}`:`bij ${o.name} thuis`;return p?(p.say||(S.cfg.lang==='en'?`at ${p.name}`:S.cfg.lang==='es'?`en ${p.name}`:`bij ${p.name}`)):''};
 const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+` ${sp().and} `+a[a.length-1];
 function withP(ids,placeSaid){const names=[...new Set(ids)].map(id=>S.people[id]?.name).filter(n=>n&&!placeSaid.toLowerCase().includes(n.toLowerCase()));return names.length?sp().with(listJoin(names)):''}
@@ -506,7 +508,7 @@ const namesOf=ids=>listJoin(ids.map(id=>cap(S.people[id].name)));
 const PT={
   lab:{mo:"'s Morgens",mi:"'s Middags",nm:'In de namiddag',av:"'s Avonds",ni:"'s Nachts"},
   conn:['Daarna','Dan','En daarna'],
-  wake:(l,p)=>`${l} word je wakker ${p}.`,
+  wake:(l,p)=>`${l} sta je op ${p}.`,
   wakeStay:'Daar blijf je de hele voormiddag.',
   whole:p=>`Je bent de hele dag ${p}.`,
   stayOn:(l,p)=>`${l} blijf je ${p}.`,
@@ -543,8 +545,8 @@ function partsDay(d,short){if((S.cfg.lang||'nl')!=='nl')return null;
   const nextConn=()=>T.conn[n++%T.conn.length];
   for(const p of ['mo','mi','av']){const evs=ev.filter(e=>partOf(e.m)===p&&!(e.k==='stay'&&told.has(e.x))&&!(short&&e.k==='act'));
     let lab=p==='mi'&&evs.length&&evs[0].m>=810?T.lab.nm:T.lab[p],first=true;const c=()=>{if(first){first=false;return lab}return nextConn()};
-    if(p==='mo'&&cur){out.push(tag(T.wake(lab,plSay(cur)),[]));first=false;
-      const real=evs.filter(e=>!(e.k==='stay'&&e.x.place===cur));if(!real.length){out[out.length-1]=tag(`${lab} word je wakker ${plSay(cur)}, en daar blijf je de hele voormiddag.`,[]);continue}}
+    if(p==='mo'&&cur){out.push(tag(T.wake(lab,slSay(cur)),[]));first=false;
+      const real=evs.filter(e=>!(e.k==='stay'&&e.x.place===cur));if(!real.length){out[out.length-1]=tag(`${lab} sta je op ${slSay(cur)}, en daar blijf je de hele voormiddag.`,[]);continue}}
     if(!evs.length||evs.every(e=>e.k==='stay'&&e.x.place===cur)){if(p!=='mo'&&cur)out.push(T.stayOn(lab,plSay(cur)));continue}
     for(const e of evs){
       if(e.k==='ride'){const x=e.x,who=x.items.flatMap(whoOf).filter((v,k,a)=>a.indexOf(v)===k),dest=g.slice(e.idx+1).find(y=>!y.ride&&y.place);
@@ -557,7 +559,7 @@ function partsDay(d,short){if((S.cfg.lang||'nl')!=='nl')return null;
         out.push(tag(T.at(c(),ps+withP(ppl,ps),seen.has(x.place)),x.items.map(i=>i.id)));cur=x.place;seen.add(cur);company=ppl;continue}
       if(e.k==='out'){out.push(tag(T.outing(c(),namesOf(e.who),e.who.length>1,actSay(e.i.act)),[e.i.id]));company=[...company,...e.who];continue}
       if(e.k==='act')out.push(tag(T.doC(c(),e.a),[e.i.id]))}}
-  if(nightP)out.push(tag(T.nightKnown(T.lab.ni,plSay(nightP)),[]));
+  if(nightP)out.push(tag(T.nightKnown(T.lab.ni,slSay(nightP)),[]));
   return out}
 // which parts of a day nobody filled in yet. A gap is fine when she simply stays where she was.
 function openParts(d){const its=itemsFor(d),res=[];
@@ -585,10 +587,10 @@ function sayItem(i){const T=sp(),p=plSay(i.place);
 function sayNow(){const T=sp(),td=today(),n=nowMin(),its=itemsFor(td),g=segs(its);
   const out=[`${T.hi(n)}${S.cfg.name?' '+S.cfg.name:''}!`,T.day(t().days[td.getDay()]),T.podNow(podOf(n))];
   if(n<sleepM())out.push(...itemsAll(td).filter(i=>i._off&&mins(i.end)>n).map(i=>tag(sp().cancel(cap(what(i))),[i.id])));
-  if(n>=sleepM()||n<wakeM()){const st=g.filter(x=>x.place),sg=n>=sleepM()?st[st.length-1]:st[0];if(sg)out.push(T.sleepAt(plSay(sg.place)));out.push(T.sleepNow);const c=countLine(td);if(c)out.push(...[].concat(c));return out}
+  if(n>=sleepM()||n<wakeM()){const st=g.filter(x=>x.place),sg=n>=sleepM()?st[st.length-1]:st[0];if(sg)out.push(T.sleepAt(slSay(sg.place)));out.push(T.sleepNow);const c=countLine(td);if(c)out.push(...[].concat(c));return out}
   if(fullDay(g,td)){out.push(T.whole(T.rel(0),plSay(g[0].place)+withP(g[0].people,plSay(g[0].place))));
     const cur=its.find(i=>mins(i.start)<=n&&n<mins(i.end)),nx=its.find(i=>mins(i.start)>n&&i.act&&i.act!==cur?.act);
-    if(cur?.act)out.push(T.nowDo(actSay(cur.act)));if(nx)out.push(T.nextDo(actSay(nx.act)));else out.push(T.sleepThere||T.sleepAt(plSay(g[0].place)))}
+    if(cur?.act)out.push(T.nowDo(actSay(cur.act)));if(nx)out.push(T.nextDo(actSay(nx.act)));else out.push(T.sleepThere||T.sleepAt(slSay(g[0].place)))}
   else if(g.length){const ci=g.findIndex(x=>mins(x.start)<=n&&n<mins(x.end)),ni=g.findIndex(x=>mins(x.start)>n);
     const before=g.slice(0,ci>=0?ci:ni>=0?ni:g.length).filter(x=>!x.ride&&x.place),stay=ci>=0&&!g[ci].ride?g[ci]:before[before.length-1];
     if(ci<0&&stay)out.push(ni<0&&stay.place===sleepPlace(today())?T.nowAt(plSay(stay.place)):T.before(plSay(stay.place)));
@@ -600,7 +602,7 @@ function sayNow(){const T=sp(),td=today(),n=nowMin(),its=itemsFor(td),g=segs(its
     else if(ni>=0){const x=g[ni];
       if(x.ride){out.push(sayRide(x,stay,false,T.soon));const y=g[ni+1];if(y&&!y.ride&&y.place){const ps=plSay(y.place);out.push(T.thenAt(ps+withP(y.people,ps),''))}}
       else{const ps=plSay(x.place),again=g.slice(0,ni).some(y=>!y.ride&&y.place===x.place);out.push(ps?T.nextAt(ps+withP(x.people,ps),again):T.nextDo(listJoin(x.acts)))}}
-    else if(stay){const sl=g.filter(x=>!x.ride&&x.place).pop().place;out.push(ci>=0&&!g[ci].ride&&g[ci].place===sl&&T.sleepThere?T.sleepThere:T.sleepAt(plSay(sl)))}
+    else if(stay){const sl=g.filter(x=>!x.ride&&x.place).pop().place;out.push(ci>=0&&!g[ci].ride&&g[ci].place===sl&&T.sleepThere?T.sleepThere:T.sleepAt(slSay(sl)))}
   }else out.push(T.nothing);
   const c=countLine(td);if(c)out.push(...[].concat(c));
   return out}
