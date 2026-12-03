@@ -120,6 +120,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .blk .meta small{font-size:13px;opacity:.8;line-height:1.25;max-width:22ch;flex-basis:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .blk{display:flex;flex-direction:column;justify-content:flex-start}.blk.short{justify-content:center}.blk.short .in{position:static}
 .endcap{position:absolute;inset-inline:0;display:flex;align-items:center;gap:12px;font-size:48px}
+.dp{position:absolute;inset-inline-start:-64px;width:58px;border-top:4px solid var(--ink);font:700 12px/1.15 Andika;z-index:3}.dp b{position:absolute;inset-inline-start:0;top:2px;width:56px;background:var(--bg);padding:2px 0;text-align:center}
+.endcap .tile{width:56px;height:56px;font-size:30px}.endcap em{font:700 17px Andika;font-style:normal;opacity:.75}
+.opn{position:absolute;inset-inline:0;border:3px dashed #c62828;border-radius:16px;background:repeating-linear-gradient(45deg,#ffebee,#ffebee 10px,#fff 10px,#fff 20px);color:#b3261e;font:700 16px Andika;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;z-index:0}
+.day .qm{background:#c62828!important;color:#fff;font-weight:800}
+.openc{border-color:#c62828}.openc.wed{background:light-dark(#fff3f2,#3b1d1b)}.openc .opd{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}.openc .opd small{display:block;color:light-dark(#b3261e,#ffb4ab)}
 .endcap small{font:700 17px Andika;order:2;opacity:.7}
 .endcap::after{content:"";flex:1;height:8px;border-radius:4px;background:var(--line)}
 .nowline{position:absolute;inset-inline:-64px -6px;height:0;border-top:6px solid #ff3b30;z-index:4;pointer-events:none}
@@ -393,7 +398,7 @@ const plIn=pl=>pl.photo?`<img src="${esc(pl.photo)}" alt="">`:esc(plEmoji(pl));
 const plTile=(pl,cls='tile')=>pl?`<span class="${cls}" style="--pc:${pl.color}">${plIn(pl)}${ob(pl)}</span>`:'';
 const tile=(e,c)=>e?`<span class="tile" style="--pc:${c}">${esc(e)}</span>`:'';
 function symsOf(i){const pl=S.places[i.place],p=S.people[i.person];
-  return (pl?plTile(pl):'')+(i.act?tile(i.act,ACT[i.act]?.[1]||'#fff'):'')+(p&&pl?.owner===i.person?'':ava(p))}
+  return (pl?plTile(pl):'')+(i.act?tile(i.act,ACT[i.act]?.[1]||'#fff'):'')+(p&&pl?.owner===i.person?'':ava(p))+(i.also||[]).filter(id=>id!==i.person&&S.people[id]).map(id=>ava(S.people[id])).join('')}
 // ---------- speech text: short, warm, no repetition ----------
 const SP={
 nl:{wholeF:p=>`Je bent de hele dag ${p}.`,pod:{vm:'In de voormiddag',md:"'s Middags",nm:'In de namiddag',av:"'s Avonds"},podNow:k=>`Het is nu ${({vm:'voormiddag',md:'middag',nm:'namiddag',av:'avond'})[k]}.`,rideC:(c,n)=>`${c} komt ${n} je halen.`,rideSameC:(c,n)=>`${c} vertrek je samen met ${n}.`,doC:(c,a)=>`${c} ga je ${a}.`,firstDo:a=>`Eerst ga je ${a}.`,there:(a,m)=>`Daar ga je ${m?'eerst ':''}${a}.`,begin:p=>`De dag begint ${p}.`,endC:(c,p,ag)=>c?`${c} eindigt de dag ${ag?'weer ':''}${p}.`:`En de dag eindigt ${ag?'weer ':''}${p}.`,connA:['Daarna','Dan','Als dat gedaan is,','En dan'],connP:['Daarna','Dan','En daarna'],soon:'Straks',hi:n=>n<720?'Goeiemorgen':n<1080?'Dag':'Goeieavond',day:d=>`Het is ${d}.`,whole:(h,p)=>`${h} ben je de hele dag ${p}.`,nowAt:p=>`Nu ben je ${p}.`,nowDo:a=>`Je gaat nu ${a}.`,nextDo:a=>`Straks ga je ${a}.`,nextAt:(p,ag)=>`Straks ben je ${ag?'weer ':''}${p}.`,pick:(n,tm)=>tm?`Om ${tm} komt ${n} je halen.`:`${n} komt je halen.`,special:(n,now)=>now?`Vandaag is het ${n}!`:`Dan is het ${n}.`,untilS:(k,n)=>k==1?`Morgen is het ${n}.`:`Nog ${k} keer slapen, en dan is het ${n}.`,cancel:w=>`Let op: ${w} gaat niet door.`,timeNow:tm=>`Het is nu ${tm}.`,wakeAt:tm=>`Je staat op om ${tm}.`,sleepAtT:tm=>`Om ${tm} ga je lekker slapen.`,atT:(tm,p,ag)=>`Om ${tm} ben je ${ag?'weer ':''}${p}.`,doT:(tm,a)=>`Om ${tm} ga je ${a}.`,before:p=>`Daarnet was je ${p}.`,
@@ -418,7 +423,7 @@ const isRide=i=>!i.place&&RIDE.includes(i.act);
 function segs(its){const out=[];for(const i of its){const l=out[out.length-1];
   if(isRide(i)){out.push({ride:true,place:'',items:[i],start:i.start,end:i.end});continue}
   if(l&&!l.ride&&(i.place===l.place||!i.place)){l.items.push(i);if(mins(i.end)>mins(l.end))l.end=i.end}else out.push({place:i.place,items:[i],start:i.start,end:i.end})}
-  for(const g of out){g.acts=g.ride?[]:[...new Set(g.items.map(i=>actSay(i.act)).filter(Boolean))];g.people=g.items.map(i=>i.person).filter(Boolean)}return out}
+  for(const g of out){g.acts=g.ride?[]:[...new Set(g.items.map(i=>actSay(i.act)).filter(Boolean))];g.people=g.items.flatMap(whoOf)}return out}
 function mainPlace(d){const m={};for(const i of itemsFor(d))if(i.place)m[i.place]=(m[i.place]||0)+mins(i.end)-mins(i.start);return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||''}
 // where she sleeps that night = the last place of the day (a ride home counts as arriving there)
 function sleepPlace(d){const its=itemsFor(d).filter(i=>i.place);return its.length?its[its.length-1].place:''}
@@ -471,7 +476,8 @@ function story(g,past,d){if(past)return storyPast(g);
     if(x.ride){const pid=x.people[0],who=pid&&S.people[pid]?cap(S.people[pid].name):'',dest=g.slice(k+1).find(y=>!y.ride&&y.place),c=k?pd||tl.p():T.conn[0];
       if(!who||!dest){const r=sayRide(x,stay,false,c);if(r)out.push(tag(r,ids(x)));first=false;return}
       const dp=S.places[dest.place],again=seen.has(dest.place)?'weer ':'',n=naarP(dest.place);
-      const line=(isHost(stay,pid)||comp===pid)?T.bring(c,who,again+n):ownerOf(dp)?.id===pid&&!dp.say?T.fetchHome(c,who):T.fetchTo(c,who,again+n);
+      const all=[...new Set(x.people)].filter(id=>S.people[id]),pl=all.length>1,nl=(S.cfg.lang||'nl')==='nl',host=isHost(stay,pid)||comp===pid||all.some(id=>stay&&isHost(stay,id));
+      const line=pl&&nl?(host?PT.bring(c,namesOf(all),true,again+n):PT.fetchTo(c,namesOf(all),true,again+n)):host?T.bring(c,who,again+n):ownerOf(dp)?.id===pid&&!dp.say?T.fetchHome(c,who):T.fetchTo(c,who,again+n);
       out.push(tag(line,[...ids(x),...ids(dest)]));comp=pid;told=dest;first=false;return}
     const ps=plSay(x.place);
     if(!ps){out.push(...actLines(x.items,tl,first?'first':'next'));first=false;return}
@@ -484,15 +490,95 @@ function story(g,past,d){if(past)return storyPast(g);
     stay=x;first=false});
   return out}
 // a short look at the days after tomorrow, until she sleeps where she sleeps tonight again
-function aheadLines(){const T=sp();if(!T.dayGo)return [];let prev=sleepPlace(addD(today(),1));const out=[],slept=[0,-1,-2,-3,-4,-5,-6].map(k=>sleepPlace(addD(today(),k)));
-  for(let n=2;n<=5;n++){const d=addD(today(),n),g=segs(itemsFor(d));if(!g.length)break;
-    const st=g.filter(x=>!x.ride&&x.place),f=st[0],l=st[st.length-1],go=[];
-    g.forEach(x=>{if(x.ride)return;const host=S.places[x.place]?.owner;
-      if(x!==f&&!(x===l&&l.place===f.place)){const nn=(x===l&&x.place!==prev&&slept.includes(x.place)?'terug ':'')+naarP(x.place);if(nn&&!go.includes(nn))go.push(nn)}
-      x.items.filter(i=>!i.place&&i.act&&i.person&&i.person!==host).forEach(i=>{const a=actSay(i.act);if(a&&!go.includes(a))go.push(a)})});
-    const dn=cap(t().days[d.getDay()]);out.push(go.length?T.dayGo(dn,listJoin(go)):T.dayStay(dn,plSay(f?.place)));
-    if(!l||l.place!==prev)break;prev=l.place}
+function aheadLines(){const T=sp();if(!T.dayGo)return [];let prev=sleepPlace(addD(today(),1));const out=[];
+  for(let n=2;n<=5;n++){const d=addD(today(),n),pd=partsDay(d,true);if(!pd)break;
+    out.push(`Dan is het ${t().days[d.getDay()]}.`,...pd);
+    const l=sleepPlace(d);if(!l||l!==prev)break;prev=l}
   return out}
+// ---------- the day in four parts: 's morgens, 's middags / in de namiddag, 's avonds, 's nachts ----------
+// a day starts where she woke up (= where she slept the night before) and ends where she sleeps
+const PART_END={mo:720,mi:1080};
+const partOf=m=>m<PART_END.mo?'mo':m<PART_END.mi?'mi':'av';
+const PART_NAME={mo:"'s morgens",mi:"'s middags",av:"'s avonds",ni:"'s nachts",dag:'de hele dag'};
+// everyone in a block: the main person plus "ook met"
+const whoOf=i=>[i.person,...(i.also||[])].filter((v,k,a)=>v&&S.people[v]&&a.indexOf(v)===k);
+const namesOf=ids=>listJoin(ids.map(id=>cap(S.people[id].name)));
+const PT={
+  lab:{mo:"'s Morgens",mi:"'s Middags",nm:'In de namiddag',av:"'s Avonds",ni:"'s Nachts"},
+  conn:['Daarna','Dan','En daarna'],
+  wake:(l,p)=>`${l} word je wakker ${p}.`,
+  wakeStay:'Daar blijf je de hele voormiddag.',
+  whole:p=>`Je bent de hele dag ${p}.`,
+  stayOn:(l,p)=>`${l} blijf je ${p}.`,
+  at:(c,p,ag)=>`${c} ben je ${ag?'weer ':''}${p}.`,
+  fetchTo:(c,n,pl,to)=>`${c} ${pl?'komen':'komt'} ${n} je halen, en dan ga je ${to}.`,
+  fetchHome:(c,n)=>`${c} komt ${n} je halen. Je gaat mee naar ${n} thuis.`,
+  bring:(c,n,pl,to)=>`${c} ${pl?'brengen':'brengt'} ${n} je ${to}.`,
+  pick:(c,n,pl)=>`${c} ${pl?'komen':'komt'} ${n} je halen.`,
+  outing:(c,n,pl,a)=>`${c} ${pl?'gaan':'gaat'} ${n} met je ${a}.`,
+  doC:(c,a)=>`${c} ga je ${a}.`,
+  night:(l,p,same)=>`${l} slaap je ${same?'daar ook':p}.`,
+  nightKnown:(l,p)=>`${l} slaap je ${p}.`
+};
+// stays, rides, outings and activities as one list of moments, each with its minute
+function dayEvents(d){const g=segs(itemsFor(d)),ev=[];
+  g.forEach((x,k)=>{if(x.ride){ev.push({m:mins(x.start),k:'ride',x,g,idx:k});return}
+    const host=S.places[x.place]?.owner,seenA=new Set();
+    ev.push({m:mins(x.start),k:'stay',x});
+    for(const i of x.items){const who=whoOf(i);
+      if(!i.place&&i.act&&who.length&&!who.includes(host)&&!x.items.some(j=>j.place&&who.includes(j.person))){ev.push({m:mins(i.start),k:'out',i,who});continue}
+      const a=actSay(i.act);if(a&&!seenA.has(a)&&!RIDE.includes(i.act)){seenA.add(a);ev.push({m:mins(i.start),k:'act',i,a})}}});
+  return {g,ev:ev.sort((a,b)=>a.m-b.m)}}
+const wakePlace=d=>sleepPlace(addD(d,-1))||(segs(itemsFor(d)).find(x=>!x.ride&&x.place)||{}).place||'';
+// short=true for the days after tomorrow: no activities, only where she goes and with whom
+function partsDay(d,short){if((S.cfg.lang||'nl')!=='nl')return null;
+  const {g,ev}=dayEvents(d);if(!g.length)return null;
+  const T=PT,out=[],stays=g.filter(x=>!x.ride&&x.place),wakeP=wakePlace(d),nightP=sleepPlace(d);
+  // a plain day in one place: "Je bent de hele dag in Viane."
+  if(!g.some(x=>x.ride)&&stays.every(x=>x.place===wakeP)&&nightP===wakeP&&!ev.some(e=>e.k==='out')){
+    out.push(tag(T.whole(plSay(wakeP)),g.flatMap(x=>x.items.map(i=>i.id))));
+    if(!short)ev.filter(e=>e.k==='act').forEach((e,j)=>out.push(tag(T.doC(j?T.conn[j%3]:'Eerst',e.a),[e.i.id])));
+    out.push(tag(T.nightKnown(T.lab.ni,'daar ook'),[]));return out}
+  let cur=wakeP,company=[],n=0;const told=new Set(),seen=new Set([wakeP]);
+  const nextConn=()=>T.conn[n++%T.conn.length];
+  for(const p of ['mo','mi','av']){const evs=ev.filter(e=>partOf(e.m)===p&&!(e.k==='stay'&&told.has(e.x))&&!(short&&e.k==='act'));
+    let lab=p==='mi'&&evs.length&&evs[0].m>=810?T.lab.nm:T.lab[p],first=true;const c=()=>{if(first){first=false;return lab}return nextConn()};
+    if(p==='mo'&&cur){out.push(tag(T.wake(lab,plSay(cur)),[]));first=false;
+      const real=evs.filter(e=>!(e.k==='stay'&&e.x.place===cur));if(!real.length){out.push(T.wakeStay);continue}}
+    if(!evs.length||evs.every(e=>e.k==='stay'&&e.x.place===cur)){if(p!=='mo'&&cur)out.push(T.stayOn(lab,plSay(cur)));continue}
+    for(const e of evs){
+      if(e.k==='ride'){const x=e.x,who=x.items.flatMap(whoOf).filter((v,k,a)=>a.indexOf(v)===k),dest=g.slice(e.idx+1).find(y=>!y.ride&&y.place);
+        if(!who.length)continue;const nm=namesOf(who),pl=who.length>1,ids=x.items.map(i=>i.id);
+        if(!dest){out.push(tag(T.pick(c(),nm,pl),ids));continue}
+        const dp=S.places[dest.place],to=(seen.has(dest.place)&&dest.place!==cur?'weer ':'')+naarP(dest.place),withHer=who.some(id=>company.includes(id)||S.places[cur]?.owner===id);
+        const line=withHer?T.bring(c(),nm,pl,to):(!pl&&ownerOf(dp)?.id===who[0]&&!dp.say)?T.fetchHome(c(),nm):T.fetchTo(c(),nm,pl,to);
+        out.push(tag(line,[...ids,...dest.items.map(i=>i.id)]));told.add(dest);cur=dest.place;seen.add(cur);company=[...who,...dest.items.flatMap(whoOf)];continue}
+      if(e.k==='stay'){const x=e.x;if(x.place===cur)continue;const ps=plSay(x.place),ppl=x.items.flatMap(whoOf);
+        out.push(tag(T.at(c(),ps+withP(ppl,ps),seen.has(x.place)),x.items.map(i=>i.id)));cur=x.place;seen.add(cur);company=ppl;continue}
+      if(e.k==='out'){out.push(tag(T.outing(c(),namesOf(e.who),e.who.length>1,actSay(e.i.act)),[e.i.id]));company=[...company,...e.who];continue}
+      if(e.k==='act')out.push(tag(T.doC(c(),e.a),[e.i.id]))}}
+  if(nightP)out.push(tag(T.nightKnown(T.lab.ni,plSay(nightP)),[]));
+  return out}
+// which parts of a day nobody filled in yet. A gap is fine when she simply stays where she was.
+function openParts(d){const its=itemsFor(d),res=[];
+  if(!its.length)return [{p:'dag',why:'leeg'}];
+  const w=wakeM(d),s=sleepM(d),stays=its.filter(i=>i.place);let at=wakePlace(d),t0=w;
+  const bounds={mo:[w,PART_END.mo],mi:[PART_END.mo,PART_END.mi],av:[PART_END.mi,s]},bad=new Set();
+  const gap=(a,b,before,after)=>{if(b-a<30||(before&&before===after))return;for(const p in bounds){const [x,y]=bounds[p];if(Math.min(b,y)-Math.max(a,x)>=30)bad.add(p+':waar')}};
+  let lastPlace=at,lastRide=false;
+  for(const i of its){const a=mins(i.start),b=mins(i.end);
+    if(a>t0){const nxt=i.place||(stays.find(j=>mins(j.start)>=a)||{}).place;gap(t0,a,lastPlace,nxt||lastPlace)}
+    if(i.place&&lastPlace&&i.place!==lastPlace&&!lastRide)bad.add(partOf(a)+':rit');
+    if(isRide(i)){lastRide=true}else if(i.place){lastPlace=i.place;lastRide=false}
+    t0=Math.max(t0,b)}
+  if(isRide(its[its.length-1]))bad.add('ni:waar');
+  // only the weekly leefgroep block, and nothing planned the day after: who takes her that evening?
+  if(its.every(i=>i.repeat)&&!itemsFor(addD(d,1)).length){bad.add('av:waar');bad.add('ni:waar')}
+  if(!sleepPlace(d))bad.add('ni:waar');
+  for(const k of bad){const [p,why]=k.split(':');if(!res.some(r=>r.p===p))res.push({p,why})}
+  return res.sort((a,b)=>'mo mi av ni'.indexOf(a.p)-'mo mi av ni'.indexOf(b.p))}
+const OPENWHY={leeg:'nog niets ingevuld (\'s morgens, \'s middags, \'s avonds en \'s nachts)',waar:'waar is Deborah, en bij wie?',rit:'wie brengt haar daarheen?'};
+function openList(days=8){const out=[];for(let k=0;k<days;k++){const d=addD(today(),k),o=openParts(d);if(o.length)out.push({d,k:key(d),o})}return out}
 function sayItem(i){const T=sp(),p=plSay(i.place);
   if(!p&&i.act)return T.doing(actSay(i.act)).replace(/\.$/,withP([i.person],'')+'.');
   return [p?T.hereAt(p).replace(/\.$/,withP([i.person],p)+'.'):'',i.act?T.doing(actSay(i.act)):''].filter(Boolean).join(' ')}
@@ -522,6 +608,7 @@ function sayDay(d){const T=sp(),diff=Math.round((d-today())/864e5),dn=t().days[d
   const out=[T.head(diff,dn)];
   if(!past)out.push(...cancels(d));
   if(!its.length){out.push(T.nothing);return out}
+  const pd=diff>=1?partsDay(d):null;if(pd){out.push(...pd);return out}
   if(fullDay(g,d)){const ps=plSay(g[0].place);out.push(tag(past?T.atPast(T.rel(diff,dn),ps):(diff===0?T.whole(T.rel(0),ps+withP(g[0].people,ps)):T.wholeF(ps+withP(g[0].people,ps))),g[0].items.map(i=>i.id)));if(!past)out.push(...actLines(g[0].items,teller(mins(g[0].start)),'first'))}
   else out.push(...story(g,past,d));
   return out}
@@ -561,7 +648,7 @@ function render(){const T=t(),td=today();
         if(dn)out=out.replace(/<span (class="pp" )?style/g,(m,c)=>c?'<span class="pp dn" style':'<span class="dn" style');
         if((cur||(!placed&&mins(x.start)>nm))&&!placed){placed=true;out=(cur?out:'')+`<span class="here">${ava(meP(),'me')}</span>`+(cur?'':out)}}
       return out}).join('');
-    return `<button class="day${d<td?' past':''}${isT?' today':''}" style="${cv(d)}" data-day="${k}" aria-label="${T.days[d.getDay()]} ${d.getDate()} ${T.mon[d.getMonth()]}">${isT?`<span class="meflag">${ava(meP(),'me')}</span>`:''}<span class="vname" aria-hidden="true"><span>${T.days[d.getDay()]}</span></span><b class="dshort" aria-hidden="true">${T.days[d.getDay()].slice(0,2)}</b><span class="tm">☀️</span>${mp?`${plTile(mp,'home'+(isT&&its.filter(x=>x.place===mp.id).every(x=>mins(x.end)<=nowMin())?' dn':''))}`:'<span class="cap">☀️</span>'}<span class="stack">${st}</span>${its.some(x=>x.star)?'<span class="cap">⭐</span>':''}<span class="cap" style="margin-top:auto">🌙</span></button>`}).join('');
+    return `<button class="day${d<td?' past':''}${isT?' today':''}" style="${cv(d)}" data-day="${k}" aria-label="${T.days[d.getDay()]} ${d.getDate()} ${T.mon[d.getMonth()]}">${isT?`<span class="meflag">${ava(meP(),'me')}</span>`:''}<span class="vname" aria-hidden="true"><span>${T.days[d.getDay()]}</span></span><b class="dshort" aria-hidden="true">${T.days[d.getDay()].slice(0,2)}</b><span class="tm">☀️</span>${mp?`${plTile(mp,'home'+(isT&&its.filter(x=>x.place===mp.id).every(x=>mins(x.end)<=nowMin())?' dn':''))}`:'<span class="cap">☀️</span>'}<span class="stack">${st}</span>${its.some(x=>x.star)?'<span class="cap">⭐</span>':''}<span class="cap" style="margin-top:auto">🌙</span>${(()=>{const o=d>=td?openParts(d):[],np=S.places[sleepPlace(d)];return (np&&!o.some(x=>x.p==='ni'||x.p==='dag')?plTile(np,'home'):'')+(S.canWrite&&o.length?'<span class="cap qm" title="Nog in te vullen">❓</span>':'')})()}</button>`}).join('');
   $('#board').classList.toggle('hasToday',hasT);
   {const n=S.notes.filter(x=>x.day===key(td)).length+chatUnread(),bd=$('#badge');bd.hidden=!n;bd.textContent=n}
   if(hasT&&!S.scrolled&&S.items.length){const b=$('#board'),d=$('.day.today');if(b&&d&&b.scrollWidth>b.clientWidth){S.scrolled=true;b.scrollLeft=d.offsetLeft-(b.clientWidth-d.clientWidth)/2}}
@@ -576,6 +663,9 @@ function openDay(k,talk=true){S.open=k;const d=parse(k),T=t(),its=itemsAll(d),w=
   for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],tight=its.some(i=>cl(mins(i.start))===a&&cl(mins(i.end))===b);pos[k]=pos[k-1]+Math.max((b-a)*PX,tight?MINH+GAP:0)}
   const y=m=>{m=cl(m);let k=pts.findIndex(p=>p>=m);if(k<=0)return pos[0];return pos[k-1]+(pos[k]-pos[k-1])*(m-pts[k-1])/(pts[k]-pts[k-1])};
   let hrs='';for(let h=Math.ceil(w/60);h*60<=s;h++)hrs+=`<div class="hr" style="top:${y(h*60)}px"><b>${pad(h)}:00</b></div>`;
+  hrs+=[[720,'🌤️ '+cap(PART_NAME.mi)],[1080,'🌆 '+cap(PART_NAME.av)]].filter(([m])=>m>w&&m<s).map(([m,l])=>`<div class="dp" style="top:${y(m)-2}px"><b>${l.replace(' ','<br>')}</b></div>`).join('');
+  const wP=S.places[wakePlace(d)],nP=S.places[sleepPlace(d)],opn=S.canWrite&&d>=today()?openParts(d):[],ob2={mo:[w,720],mi:[720,1080],av:[1080,s],dag:[w,s]};
+  const opnH=opn.filter(o=>ob2[o.p]).map(o=>{const [a,b]=ob2[o.p];return `<div class="opn" style="top:${y(a)+6}px;height:${Math.max(60,y(b)-y(a)-12)}px">❓ ${cap(PART_NAME[o.p])}: ${OPENWHY[o.why]}</div>`}).join('');
   const blocks=its.map(i=>{const a=mins(i.start),b=mins(i.end),top=y(a),hgt=Math.max(MINH,y(b)-top-GAP);
     const cls=i._off?' off'+(hgt<90?' short':''):(isT&&b<=n?' done':'')+(isT&&a<=n&&n<b?' cur':'')+(d<today()?' done':'')+(hgt<90?' short':'');
     return `<button class="blk${cls}" style="top:${top}px;height:${hgt}px;--pc:${colOf(i)}" data-id="${esc(i.id)}" data-say="${esc(i._off?sp().cancel(cap(what(i))):sayItem(i))}"><span class="in"><span class="syms">${symsOf(i)}</span><span class="meta"><b>${esc(i.start)} – ${esc(i.end)}${i.star?' ⭐':''}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</span></span></button>`}).join('');
@@ -583,7 +673,7 @@ function openDay(k,talk=true){S.open=k;const d=parse(k),T=t(),its=itemsAll(d),w=
   const line=isT&&n>=w&&n<=s?`<div class="nowline" id="nowline" style="top:${y(n)}px">${ava(meP(),'me')}</div>`:'';
   $('#daySheet').innerHTML=`<div class="sheet-h"><div class="dayhead" style="${cv(d)}"><b>${cap(T.days[d.getDay()])}</b><span>${d.getDate()} ${T.mon[d.getMonth()]}</span></div><button class="spk${speaking?' talk':''}" data-spkday="${k}" aria-label="Voorlezen">🔊</button>${S.canWrite?`<button class="edbtn holdbtn" data-hold="plan:${k}" aria-label="${T.planDay}" title="${T.holdHint}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>✏️</button>`:''}<button class="close" data-x="day" aria-label="${T.close}">✕</button></div>
 
-  <div class="tl" style="height:${H}px"><div class="endcap" style="top:0">☀️</div>${hrs}${its.length?blocks:''}<div class="endcap" style="top:${y(s)+14}px">🌙</div>${line}</div>${(()=>{const ns=S.notes.filter(x=>x.day===k);return ns.length?`<div class="hnotes"><h4>📝 ${T.dayNotes}</h4>${ns.map(msgHTML).join('')}</div>`:''})()}`;
+  <div class="tl" style="height:${H}px"><div class="endcap" style="top:0">☀️${wP?plTile(wP):''}<em>${cap(PART_NAME.mo)}</em></div>${hrs}${opnH}${its.length?blocks:''}<div class="endcap" style="top:${y(s)+14}px">🌙${opn.some(o=>o.p==='ni'||o.p==='dag')?'<span class="tile qm" style="--pc:#c62828">❓</span>':nP&&!(d>=today()&&openParts(d).some(o=>o.p==='ni'))?plTile(nP):''}<em>${cap(PART_NAME.ni)}</em></div>${line}</div>${(()=>{const ns=S.notes.filter(x=>x.day===k);return ns.length?`<div class="hnotes"><h4>📝 ${T.dayNotes}</h4>${ns.map(msgHTML).join('')}</div>`:''})()}`;
   if(!$('#dayOv').classList.contains('on')){$('#dayOv').classList.add('on');
     requestAnimationFrame(()=>{const el=$('#nowline')||$('#daySheet .blk.cur');if(el)el.scrollIntoView({block:'center'})})}
 }
@@ -748,6 +838,9 @@ function volHTML(){const T=t(),V=vcfg(),ym=S.vMonth=S.vMonth||key(today()).slice
     <div class="row" style="margin:6px 0 14px"><button class="btn" id="vCsv" ${all.length?'':'disabled'}>${T.vCsv}</button><button class="btn ghost" id="lNew">${T.vAdd}</button></div>
     <div class="card"><button class="btn ghost" id="vRulesB" aria-expanded="${!!S.vOpen}">⚙️ ${T.vRules}</button>${S.vOpen?`<p class="note">${T.vRulesNote}</p><label class="f">${T.vMode}</label><div class="pick"><button data-vmode="forfait" ${pressed(V.mode!=='real')}><span>${T.vForfM}</span></button><button data-vmode="real" ${pressed(V.mode==='real')}><span>${T.vRealM}</span></button></div>
       ${V.mode!=='real'?inp('day',T.vDay)+inp('dayMax',T.vDayMax)+inp('yearMax',T.vYearMax):''}${inp('kmRate',T.vKmRate)}${inp('kmMax',T.vKmMax)}<p class="note" id="fMsg"></p>`:''}</div>`}
+// what is still open in the coming week; from Wednesday on it asks to fill in the weekend
+function openCard(){const L0=openList(8);if(!L0.length)return '';const wd=today().getDay(),wed=wd===3||wd===4;
+  return `<div class="card openc${wed?' wed':''}"><b>❓ ${wed?'Vul dit in vóór donderdagavond, zodat Deborah weet waar ze is':'Nog in te vullen'}</b><p class="note" style="margin:4px 0 0">Elke dag heeft vier delen: 's morgens, 's middags, 's avonds en 's nachts. Deborah moet van elk deel weten waar ze is en bij wie.</p>${L0.map(x=>`<div class="opd" style="${cv(x.d)}"><span class="dot" style="width:14px;height:40px;border-radius:7px;background:var(--c);flex:none"></span><span class="grow"><b>${cap(t().days[x.d.getDay()])} ${x.d.getDate()} ${t().mon[x.d.getMonth()]}</b>${x.o.map(o=>`<small>${cap(PART_NAME[o.p])}: ${OPENWHY[o.why]}</small>`).join('')}</span><button class="btn" data-openplan="${x.k}">Invullen</button></div>`).join('')}</div>`}
 function renderEd(){const T=t(),F=S.form,d=parse(S.sel),its=itemsAll(d);
   const unread=chatUnread();
   const byName=o=>Object.values(o).sort((a,b)=>String(a.name).localeCompare(b.name));
@@ -756,7 +849,7 @@ function renderEd(){const T=t(),F=S.form,d=parse(S.sel),its=itemsAll(d);
   if(S.tab==='home'){const td=today(),wk=[];for(let k=0;wk.length<2&&k<14;k++){const d=addD(td,k);if(d.getDay()===6||d.getDay()===0)wk.push(d)}
     const big=(tab,ic,a,b2,n)=>`<button class="bigb" data-tab="${tab}"><span class="ic">${ic}</span><span class="grow"><b>${a}</b><small>${b2}</small></span>${n?`<span class="pill">${n}</span>`:''}</button>`;
     const sm=(tab,ic,a)=>`<button class="smb" data-tab="${tab}"><span>${ic}</span>${a}</button>`;
-    h=`<h2 class="hello">${T.homeHi(esc(S.member?.name||''))} 👋</h2>${S.canWrite?logNudge():''}
+    h=`<h2 class="hello">${T.homeHi(esc(S.member?.name||''))} 👋</h2>${S.canWrite?logNudge()+openCard():''}
       <div class="card wkc"><b>${T.wkTitle}</b>${wk.map(d=>{const k=key(d),cs=claimsOn(k);return `<div class="wkl" style="${cv(d)}"><span class="dot"></span><span class="grow"><b>${cap(T.days[d.getDay()])} ${d.getDate()} ${T.mon[d.getMonth()]}</b><br>${cs.length?cs.map(c=>`${esc(c.name||T.someone)} ${esc(c.from)}–${esc(c.to)}`).join(' · '):`<span class="nob">${T.wkNobody}</span>`}</span>${S.canWrite?`<button class="btn${cs.length?' ghost':''}" data-wkdo="${k}">${T.wkDo}</button>`:''}</div>`}).join('')}</div>
       <div class="bigs">${big('care','🙋',T.hCare,T.hCareS)}${big('overview','📅',T.hWeek,T.hWeekS)}${S.canWrite?big('chat','💬',T.hChat,T.hChatS,unread)+big('docs','📄',T.hDocs,T.hDocsS):''}</div>
       <h3 class="sec">${T.hMore}</h3><div class="sms">${sm('notes','📝',T.notes)}${S.canWrite?sm('log','🧾',T.log):''}${sm('account','🔑',T.account)}</div>
@@ -766,12 +859,13 @@ function renderEd(){const T=t(),F=S.form,d=parse(S.sel),its=itemsAll(d);
     h=`<label class="f" for="fDate">${T.date}</label><div class="navrow"><button class="btn ghost" data-dstep="-1" aria-label="${T.prev}">◀</button><input type="date" id="fDate" value="${S.sel}" style="max-width:220px"><button class="btn ghost" data-dstep="1" aria-label="${T.next}">▶</button></div>
     <div class="card" style="margin-top:12px"><div style="height:16px;border-radius:8px;margin-bottom:10px;${cv(d)};background:var(--c)"></div>
     <div class="row" style="gap:16px;margin-bottom:10px"><label>☀️ ${T.wakeL}<br><input type="time" id="dWake" value="${hhmm(wakeM(d))}"></label><label>🌙 ${T.sleepL}<br><input type="time" id="dSleep" value="${hhmm(sleepM(d))}"></label>
-      ${S.isAdmin?`<button class="btn ghost" data-wkdef="1">${T.everyDay(T.days[d.getDay()])}</button>`:''}</div><b>${cap(T.days[d.getDay()])} ${d.getDate()} ${T.mon[d.getMonth()]}</b>
-    <div style="margin-top:8px">${its.map(i=>`<div class="li"${i._off?' style="opacity:.55;text-decoration:line-through"':''}>${symsOf(i)}<span class="grow"><b>${esc(i.start)}–${esc(i.end)}</b> ${esc(actName(i.act))} ${esc(S.places[i.place]?.name||'')}${S.people[i.person]?' · '+esc(S.people[i.person].name):''}${i.repeat?` <span class="note">(${T.weekly})</span>`:''}${i.star?' ⭐':''}${i.note?`<br><span class="note">${esc(i.note)}</span>`:''}</span><button class="btn ghost" data-off="${i.id}">${i._off?'↩ '+T.onBtn:'✕ '+T.offBtn}</button><button class="btn ghost" data-editem="${i.id}">${T.edit}</button>${i.repeat?`<button class="btn ghost" data-skip="${i.id}">${T.skip}</button>`:''}<button class="btn warn" data-delitem="${i.id}">${T.del}</button></div>`).join('')||`<p class="note">${T.nothing}</p>`}</div></div>
+      ${S.isAdmin?`<button class="btn ghost" data-wkdef="1">${T.everyDay(T.days[d.getDay()])}</button>`:''}</div><b>${cap(T.days[d.getDay()])} ${d.getDate()} ${T.mon[d.getMonth()]}</b>${(()=>{const o=openParts(d),wp=S.places[wakePlace(d)],np=S.places[sleepPlace(d)];return `<p class="note" style="margin:6px 0">☀️ Wordt wakker: <b>${esc(wp?.name||'?')}</b> · 🌙 Slaapt: <b>${esc(np?.name||'?')}</b></p>`+(o.length?`<p class="note" style="color:#b3261e;margin:0 0 6px">❓ ${o.map(x=>cap(PART_NAME[x.p])+': '+OPENWHY[x.why]).join(' · ')}</p>`:'')})()}
+    <div style="margin-top:8px">${its.map(i=>`<div class="li"${i._off?' style="opacity:.55;text-decoration:line-through"':''}>${symsOf(i)}<span class="grow"><b>${esc(i.start)}–${esc(i.end)}</b> ${esc(actName(i.act))} ${esc(S.places[i.place]?.name||'')}${whoOf(i).length?' · '+esc(whoOf(i).map(id=>S.people[id].name).join(', ')):''}${i.repeat?` <span class="note">(${T.weekly})</span>`:''}${i.star?' ⭐':''}${i.note?`<br><span class="note">${esc(i.note)}</span>`:''}</span><button class="btn ghost" data-off="${i.id}">${i._off?'↩ '+T.onBtn:'✕ '+T.offBtn}</button><button class="btn ghost" data-editem="${i.id}">${T.edit}</button>${i.repeat?`<button class="btn ghost" data-skip="${i.id}">${T.skip}</button>`:''}<button class="btn warn" data-delitem="${i.id}">${T.del}</button></div>`).join('')||`<p class="note">${T.nothing}</p>`}</div></div>
     <div class="card" id="formCard"${S.editing?' style="border-color:var(--ink)"':''}>${S.editing?`<p><b>✏️ ${T.editing}</b>${S.items.find(i=>i.id===S.editing)?.repeat?`<br><span class="note">${T.repWarn}</span>`:''}</p>`:''}<div class="row"><label>${T.from}<br><input type="time" id="fStart" value="${F.start}"></label><label>${T.to}<br><input type="time" id="fEnd" value="${F.end}"></label></div>
     <label class="f">${T.act}</label><div class="pick"><button data-fact="" ${pressed(!F.act)}>—</button>${ACTS.map(a=>`<button data-fact="${a[0]}" ${pressed(F.act===a[0])} title="${a[T.ai]}">${a[0]}<span>${a[T.ai]}</span></button>`).join('')}</div>
     <label class="f">${T.place}</label><div class="pick"><button data-fplace="" ${pressed(!F.place)}>—</button>${byName(S.places).map(p=>`<button data-fplace="${p.id}" ${pressed(F.place===p.id)}>${esc(plEmoji(p))}${esc(ownerOf(p)?.animal||'')}<span>${esc(p.name)}</span></button>`).join('')}</div>
     <label class="f">${T.person}</label><div class="pick"><button data-fperson="" ${pressed(!F.person)}>—<span>${T.none}</span></button>${byName(S.people).map(p=>`<button data-fperson="${p.id}" ${pressed(F.person===p.id)}>${esc(p.animal)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+    <label class="f">Ook mee (mag leeg, bv. Nonkel Johan rijdt mee)</label><div class="pick">${byName(S.people).filter(p=>p.id!==F.person).map(p=>`<button data-falso="${p.id}" ${pressed((F.also||[]).includes(p.id))}>${esc(p.animal)}<span>${esc(p.name)}</span></button>`).join('')}</div>
     <label class="f" for="fNote">${T.note}</label><input type="text" id="fNote" maxlength="80" value="${esc(F.note)}">
     <label class="toggle"><input type="checkbox" id="fStar" ${F.star?'checked':''}> ${T.star}</label>
     ${S.editing?'':`<label class="toggle"><input type="checkbox" id="fRep" ${F.repeat?'checked':''}> ${T.repeat} (${T.days[d.getDay()]})</label>`}
@@ -905,6 +999,7 @@ ed.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     S.ask=null;clearTimeout(S.askT)}}
   if(D.x){$('#edOv').classList.remove('on');return}
   if(D.tab){S.tab=D.tab;renderEd();return}
+  if(D.openplan){openEd('plan',D.openplan);return}
   if(D.wkdo){S.tab='care';S.claimOpen=D.wkdo;S.claimEdit=null;S.cform=null;if(!S.careExtra.includes(D.wkdo))S.careExtra.push(D.wkdo);renderEd();return}
   if(D.wkdef&&S.db){const d=parse(S.sel),dw=d.getDay(),wv=hhmm(wakeM(d)),sv=hhmm(sleepM(d));
     return w(async()=>{await S.db.doc('config/main').set({...S.cfg,wakeW:{...(S.cfg.wakeW||{}),[dw]:wv},sleepW:{...(S.cfg.sleepW||{}),[dw]:sv}});if(S.days[S.sel])await S.db.doc('days/'+S.sel).delete();flash(t().saved)})}
@@ -912,16 +1007,17 @@ ed.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(D.noteday){S.tab='notes';S.noteDay=D.noteday;renderEd();return}
   if(D.planday){S.sel=D.planday;S.tab='plan';S.editing=null;renderEd();return}
   if(D.dstep){S.sel=key(addD(parse(S.sel),+D.dstep));S.editing=null;renderEd();return}
-  if(D.editem){const it=S.items.find(i=>i.id===D.editem);if(it){S.editing=it.id;S.form={start:it.start,end:it.end,act:it.act||'',place:it.place||'',person:it.person||'',note:it.note||'',star:!!it.star,repeat:!!it.repeat};renderEd();$('#formCard')?.scrollIntoView({block:'start',behavior:'smooth'})}return}
+  if(D.editem){const it=S.items.find(i=>i.id===D.editem);if(it){S.editing=it.id;S.form={start:it.start,end:it.end,act:it.act||'',place:it.place||'',person:it.person||'',also:[...(it.also||[])],note:it.note||'',star:!!it.star,repeat:!!it.repeat};renderEd();$('#formCard')?.scrollIntoView({block:'start',behavior:'smooth'})}return}
   if(b.id==='fCancel'){S.editing=null;S.form={...S.form,note:'',star:false,repeat:false};renderEd();return}
   if('fact' in D){F.act=D.fact;renderEd();return}
   if('fplace' in D){F.place=D.fplace;renderEd();return}
-  if('fperson' in D){F.person=D.fperson;renderEd();return}
+  if('fperson' in D){F.person=D.fperson;F.also=(F.also||[]).filter(x=>x!==F.person);renderEd();return}
+  if(D.falso){const a=new Set(F.also||[]);a.has(D.falso)?a.delete(D.falso):a.add(D.falso);F.also=[...a];renderEd();return}
   if(!S.db)return;
   if(b.id==='fAdd'){if(!F.start||!F.end||mins(F.end)<=mins(F.start)){flash(t().needT);return}if(!F.act&&!F.place){flash(t().needW);return}
-    if(S.editing){const id=S.editing;w(async()=>{await col('items').doc(id).update({start:F.start,end:F.end,act:F.act,place:F.place,person:F.person||'',note:F.note.trim(),star:!!F.star});S.editing=null;S.form={...F,note:'',star:false,repeat:false};renderEd();flash(t().saved)});return}
-    const d=parse(S.sel),doc={date:S.sel,start:F.start,end:F.end,act:F.act,place:F.place,person:F.person||'',note:F.note.trim(),star:!!F.star,repeat:!!F.repeat};if(doc.repeat){doc.weekday=d.getDay();doc.skip=[]}
-    w(async()=>{await col('items').add(doc);S.form={...F,start:F.end,end:hhmm(Math.min(1439,mins(F.end)+60)),note:'',star:false,repeat:false};renderEd();flash(t().saved)});return}
+    if(S.editing){const id=S.editing;w(async()=>{await col('items').doc(id).update({start:F.start,end:F.end,act:F.act,place:F.place,person:F.person||'',also:(F.also||[]).filter(x=>x!==F.person),note:F.note.trim(),star:!!F.star});S.editing=null;S.form={...F,note:'',star:false,repeat:false};renderEd();flash(t().saved)});return}
+    const d=parse(S.sel),doc={date:S.sel,start:F.start,end:F.end,act:F.act,place:F.place,person:F.person||'',also:(F.also||[]).filter(x=>x!==F.person),note:F.note.trim(),star:!!F.star,repeat:!!F.repeat};if(doc.repeat){doc.weekday=d.getDay();doc.skip=[]}
+    w(async()=>{await col('items').add(doc);S.form={...F,start:F.end,end:hhmm(Math.min(1439,mins(F.end)+60)),also:[],note:'',star:false,repeat:false};renderEd();flash(t().saved)});return}
   if(b.id==='chSend'){const tx=$('#chText').value.trim();if(!tx)return;const me=S.member||{};S.chDraft='';$('#chText').value='';
     return w(async()=>{await col('chat').add({text:tx,by:S.me,name:me.name||'',person:me.person||'',at:new Date().toISOString()})})}
   if(D.delchat)return w(()=>col('chat').doc(D.delchat).delete());
