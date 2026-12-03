@@ -397,7 +397,7 @@ function symsOf(i){const pl=S.places[i.place],p=S.people[i.person];
 // ---------- speech text: short, warm, no repetition ----------
 const SP={
 nl:{wholeF:p=>`Je bent de hele dag ${p}.`,pod:{vm:'In de voormiddag',md:"'s Middags",nm:'In de namiddag',av:"'s Avonds"},podNow:k=>`Het is nu ${({vm:'voormiddag',md:'middag',nm:'namiddag',av:'avond'})[k]}.`,rideC:(c,n)=>`${c} komt ${n} je halen.`,rideSameC:(c,n)=>`${c} vertrek je samen met ${n}.`,doC:(c,a)=>`${c} ga je ${a}.`,firstDo:a=>`Eerst ga je ${a}.`,there:(a,m)=>`Daar ga je ${m?'eerst ':''}${a}.`,begin:p=>`De dag begint ${p}.`,endC:(c,p,ag)=>c?`${c} eindigt de dag ${ag?'weer ':''}${p}.`:`En de dag eindigt ${ag?'weer ':''}${p}.`,connA:['Daarna','Dan','Als dat gedaan is,','En dan'],connP:['Daarna','Dan','En daarna'],soon:'Straks',hi:n=>n<720?'Goeiemorgen':n<1080?'Dag':'Goeieavond',day:d=>`Het is ${d}.`,whole:(h,p)=>`${h} ben je de hele dag ${p}.`,nowAt:p=>`Nu ben je ${p}.`,nowDo:a=>`Je gaat nu ${a}.`,nextDo:a=>`Straks ga je ${a}.`,nextAt:(p,ag)=>`Straks ben je ${ag?'weer ':''}${p}.`,pick:(n,tm)=>tm?`Om ${tm} komt ${n} je halen.`:`${n} komt je halen.`,special:(n,now)=>now?`Vandaag is het ${n}!`:`Dan is het ${n}.`,untilS:(k,n)=>k==1?`Morgen is het ${n}.`:`Nog ${k} keer slapen, en dan is het ${n}.`,cancel:w=>`Let op: ${w} gaat niet door.`,timeNow:tm=>`Het is nu ${tm}.`,wakeAt:tm=>`Je staat op om ${tm}.`,sleepAtT:tm=>`Om ${tm} ga je lekker slapen.`,atT:(tm,p,ag)=>`Om ${tm} ben je ${ag?'weer ':''}${p}.`,doT:(tm,a)=>`Om ${tm} ga je ${a}.`,before:p=>`Daarnet was je ${p}.`,
- sleepNow:'Het is slaaptijd. Slaap lekker.',sleepAt:p=>`Vannacht slaap je ${p}.`,sleepThere:'Vannacht slaap je daar.',count:(n,p)=>n==1?`Morgenavond slaap je ${p}.`:`Nog ${n} keer slapen, en dan slaap je ${p}.`,tmrPick:(pd,n)=>`Morgen ${pd} komt ${n} je halen.`,nights:(n,h,p)=>`Je slaapt nog ${n} nachten ${h}. Daarna slaap je ${p}.`,with:p=>`, samen met ${p}`,thenDay:'Dan',conn:['Eerst','Daarna','Dan','En daarna'],at:(c,p,ag)=>`${c} ben je ${ag?'weer ':''}${p}.`,atPast:(c,p)=>`${c} was je ${p}.`,doing:l=>`Je gaat ${l}.`,and:'en',ride:(tm,n)=>`Om ${tm} komt ${n} je halen.`,rideSame:(tm,n)=>`Om ${tm} vertrek je samen met ${n}.`,rideP:n=>`Daarna kwam ${n} je halen.`,thenAt:(p,u)=>`Dan ben je ${p}${u?`, tot ${u}`:''}.`,thenAtP:p=>`Dan was je ${p}.`,after:(p,ag)=>`Daarna ben je ${ag?'weer ':''}${p}.`,end:"En 's avonds ga je lekker slapen.",
+ sleepNow:'Het is slaaptijd. Slaap lekker.',sleepAt:p=>`Vannacht slaap je ${p}.`,sleepThere:'Vannacht slaap je daar.',sleepHere:'Daar slaap je.',bring:(c,n,to)=>`${c} brengt ${n} je ${to}.`,fetchTo:(c,n,to)=>`${c} komt ${n} je halen, en ${/dan/i.test(c)?'':'dan '}ga je ${to}.`,fetchHome:(c,n)=>`${c} komt ${n} je halen. Je gaat mee naar ${n} thuis.`,outing:(c,n,a)=>`${c} gaat ${n} met je ${a}.`,dayGo:(d,l)=>`${d} ga je ${l}.`,dayStay:(d,p)=>`${d} ben je ${p}.`,count:(n,p)=>n==1?`Morgenavond slaap je ${p}.`:`Nog ${n} keer slapen, en dan slaap je ${p}.`,tmrPick:(pd,n)=>`Morgen ${pd} komt ${n} je halen.`,nights:(n,h,p)=>`Je slaapt nog ${n} nachten ${h}. Daarna slaap je ${p}.`,with:p=>`, samen met ${p}`,thenDay:'Dan',conn:['Eerst','Daarna','Dan','En daarna'],at:(c,p,ag)=>`${c} ben je ${ag?'weer ':''}${p}.`,atPast:(c,p)=>`${c} was je ${p}.`,doing:l=>`Je gaat ${l}.`,and:'en',ride:(tm,n)=>`Om ${tm} komt ${n} je halen.`,rideSame:(tm,n)=>`Om ${tm} vertrek je samen met ${n}.`,rideP:n=>`Daarna kwam ${n} je halen.`,thenAt:(p,u)=>`Dan ben je ${p}${u?`, tot ${u}`:''}.`,thenAtP:p=>`Dan was je ${p}.`,after:(p,ag)=>`Daarna ben je ${ag?'weer ':''}${p}.`,end:"En 's avonds ga je lekker slapen.",
  rel:(n,dn)=>n===0?'Vandaag':n===1?'Morgen':n===-1?'Gisteren':n>1?`Op ${dn}`:`Op ${dn}`,head:(n,dn)=>n===0?`Vandaag is het ${dn}.`:n===1?`Morgen is het ${dn}.`:n===-1?`Gisteren was het ${dn}.`:n>1?`Nog ${n} keer slapen, dan is het ${dn}.`:`Dat was ${dn}.`,nothing:'Er staat nog niets in je agenda.',hereAt:p=>`Hier ben je ${p}.`,test:'Dag! Vandaag ben je de hele dag in het instituut. Nog drie keer slapen, en dan ben je bij Jeffrey thuis.'},
 es:{wholeF:p=>`Estás todo el día ${p}.`,pod:{vm:'Por la mañana',md:'Al mediodía',nm:'Por la tarde',av:'Por la noche'},podNow:k=>({vm:'Ahora es por la mañana.',md:'Ahora es mediodía.',nm:'Ahora es por la tarde.',av:'Ahora es de noche.'})[k],rideC:(c,n)=>`${c} ${n} viene a buscarte.`,rideSameC:(c,n)=>`${c} sales con ${n}.`,doC:(c,a)=>`${c} vas a ${a}.`,firstDo:a=>`Primero vas a ${a}.`,there:(a,m)=>m?`Allí primero vas a ${a}.`:`Allí vas a ${a}.`,begin:p=>`El día empieza ${p}.`,endC:(c,p,ag)=>`${c?c+', el':'Y el'} día termina ${ag?'otra vez ':''}${p}.`,connA:['Después','Luego','Cuando termines,','Y luego'],connP:['Después','Luego','Y después'],soon:'Luego',sleepAt:p=>`Esta noche duermes ${p}.`,hi:n=>n<720?'Buenos días':n<1200?'Hola':'Buenas noches',day:d=>`Hoy es ${d}.`,whole:(h,p)=>`${h} estás todo el día ${p}.`,nowAt:p=>`Ahora estás ${p}.`,nowDo:a=>`Ahora vas a ${a}.`,nextDo:a=>`Luego vas a ${a}.`,nextAt:(p,ag)=>`Luego estarás ${ag?'otra vez ':''}${p}.`,pick:(n,tm)=>tm?`A las ${tm} ${n} viene a buscarte.`:`${n} viene a buscarte.`,special:(n,now)=>now?`¡Hoy es ${n}!`:`Ese día es ${n}.`,untilS:(k,n)=>k==1?`Mañana es ${n}.`:`Faltan ${k} noches para ${n}.`,cancel:w=>`Atención: ${w} no se hace.`,timeNow:tm=>`Ahora son las ${tm}.`,wakeAt:tm=>`Te levantas a las ${tm}.`,sleepAtT:tm=>`A las ${tm} te vas a dormir.`,atT:(tm,p,ag)=>`A las ${tm} estás ${ag?'otra vez ':''}${p}.`,doT:(tm,a)=>`A las ${tm} vas a ${a}.`,before:p=>`Antes estabas ${p}.`,
  sleepNow:'Ahora es hora de dormir. Dulces sueños.',count:(n,p)=>n==1?`Mañana estarás ${p}.`:`Faltan ${n} noches, y luego estarás ${p}.`,with:p=>`, con ${p}`,thenDay:'Ese día',conn:['Primero','Después','Luego','Y más tarde'],at:(c,p,ag)=>`${c} estás ${ag?'otra vez ':''}${p}.`,atPast:(c,p)=>`${c} estabas ${p}.`,doing:l=>`Vas a ${l}.`,and:'y',ride:(tm,n)=>`A las ${tm} ${n} viene a buscarte.`,rideSame:(tm,n)=>`A las ${tm} sales con ${n}.`,rideP:n=>`Después ${n} vino a buscarte.`,thenAt:(p,u)=>`Luego estás ${p}${u?`, hasta las ${u}`:''}.`,thenAtP:p=>`Luego estabas ${p}.`,after:(p,ag)=>`Después estás ${ag?'otra vez ':''}${p}.`,end:'Y por la noche, a dormir.',
@@ -424,14 +424,11 @@ function mainPlace(d){const m={};for(const i of itemsFor(d))if(i.place)m[i.place
 function sleepPlace(d){const its=itemsFor(d).filter(i=>i.place);return its.length?its[its.length-1].place:''}
 // counted by nights: the first night she sleeps somewhere else than tonight
 function nextChange(from){const P=sleepPlace(from)||mainPlace(from);for(let n=1;n<=14;n++){const m=sleepPlace(addD(from,n));if(m&&m!==P)return {n:n+Math.round((from-today())/864e5),place:m}}return null}
-function countLine(from){const c=nextChange(from);if(!c)return '';const T=sp(),p=plSay(c.place);
-  if(c.n!==1){const here=sleepPlace(today())||mainPlace(today());return T.nights&&here?T.nights(c.n,plSay(here),p):T.count(c.n,p)}
-  // tomorrow: who comes to fetch her (if someone new does), then where she sleeps
-  const d=addD(today(),1),g=segs(itemsFor(d)),r=g.find(x=>x.ride&&x.people[0]&&S.people[x.people[0]]),out=[];
-  if(r&&T.tmrPick){out.push(T.tmrPick(T.pod[podOf(mins(r.start))].toLowerCase(),cap(S.people[r.people[0]].name)));
-    // the stop in between, so she doesn't expect to go straight to where she sleeps
-    const k=g.indexOf(r),mid=g.slice(k+1).find(x=>!x.ride&&x.place);if(mid&&mid.place!==c.place){const ps=plSay(mid.place);out.push(T.thenAt(ps+withP(mid.people,ps),''))}}
-  out.push(T.count(1,p));return out.join(' ')}
+function countLine(from){const T=sp(),d=addD(today(),1),g=segs(itemsFor(d)),base=sleepPlace(today())||mainPlace(today());
+  if(T.bring&&g.some(x=>x.ride||(x.place&&x.place!==base)))return [...sayDay(d),...aheadLines()];
+  const c=nextChange(from);if(!c)return '';const p=plSay(c.place);
+  if(c.n===1)return T.count(1,p);
+  return T.nights&&base?T.nights(c.n,plSay(base),p):T.count(c.n,p)}
 const cancels=d=>itemsAll(d).filter(i=>i._off).map(i=>tag(sp().cancel(cap(what(i))),[i.id]));
 const fullDay=(g,d)=>g.length===1&&g[0].place&&mins(g[0].start)<=wakeM(d)+60&&mins(g[0].end)>=sleepM(d)-60;
 const isHost=(stay,pid)=>!!stay&&!!pid&&(stay.people.includes(pid)||S.places[stay.place]?.owner===pid);
@@ -459,17 +456,42 @@ function storyPast(g){const T=sp(),out=[],ids=x=>x.items.map(i=>i.id);let stay=n
     const w=ps+withP(x.people,ps);
     out.push(tag(!stay&&!prev?T.atPast(T.conn[0],w):prev?.ride?T.thenAtP(w):T.atPast(T.conn[1],w),ids(x)));stay=x});
   return out}
+// "naar …" form of a place: bij de scouts → naar de scouts, thuis, bij Mamsie → naar huis, naar Mamsie
+function naarP(id){const p=S.places[id];if(!p)return '';const o=ownerOf(p),sy=plSay(id);let m;
+  if(/^thuis\b/i.test(sy))return 'naar huis'+(o?', naar '+cap(o.name):'');
+  if(o&&!p.say)return 'naar '+cap(o.name);
+  if((m=sy.match(/^(?:in|bij|op|aan) (.+?), (?:in|bij|op|aan) (.+)$/)))return `naar ${m[2]} in ${m[1]}`;
+  return sy.replace(/^(in|bij|op|aan) /,'naar ').replace(/ thuis$/,'')}
+// the day as one story, without clock times. A ride and the place it goes to are told together:
+// "In de namiddag komt Nonkel Eddy je halen, en dan ga je naar Tante Mieke." / "'s Avonds brengt Tante Mieke je naar huis, naar Mamsie."
 function story(g,past,d){if(past)return storyPast(g);
   const T=sp(),out=[],ids=x=>x.items.map(i=>i.id),stays=g.filter(x=>!x.ride&&x.place),last=stays[stays.length-1],tl=teller(mins(g[0].start));
-  let stay=null,first=true;
+  let stay=null,first=true,comp=null,told=null;const seen=new Set();
   g.forEach((x,k)=>{const pd=k?tl.lead(mins(x.start)):'';
-    if(x.ride){const r=sayRide(x,stay,false,k?pd||tl.p():T.conn[0]);if(r)out.push(tag(r,ids(x)));first=false;return}
+    if(x.ride){const pid=x.people[0],who=pid&&S.people[pid]?cap(S.people[pid].name):'',dest=g.slice(k+1).find(y=>!y.ride&&y.place),c=k?pd||tl.p():T.conn[0];
+      if(!who||!dest){const r=sayRide(x,stay,false,c);if(r)out.push(tag(r,ids(x)));first=false;return}
+      const dp=S.places[dest.place],again=seen.has(dest.place)?'weer ':'',n=naarP(dest.place);
+      const line=(isHost(stay,pid)||comp===pid)?T.bring(c,who,again+n):ownerOf(dp)?.id===pid&&!dp.say?T.fetchHome(c,who):T.fetchTo(c,who,again+n);
+      out.push(tag(line,[...ids(x),...ids(dest)]));comp=pid;told=dest;first=false;return}
     const ps=plSay(x.place);
     if(!ps){out.push(...actLines(x.items,tl,first?'first':'next'));first=false;return}
-    const w=ps+withP(x.people,ps),again=g.slice(0,k).some(y=>!y.ride&&y.place===x.place);
-    out.push(tag(first?T.begin(w):x===last&&stays.length>1?T.endC(pd,w,again):T.at(pd||tl.p(),w,again),ids(x)));
-    out.push(...actLines(x.items,tl,'there'));
+    // an outing without its own place (church with Oma): someone takes her, it is not "there"
+    const host=S.places[x.place]?.owner,outs=x.items.filter(i=>!i.place&&i.act&&i.person&&i.person!==host&&!x.items.some(j=>j.place&&j.person===i.person)),stayItems=x.items.filter(i=>!outs.includes(i));
+    const ppl=stayItems.map(i=>i.person).filter(Boolean),w=ps+withP(ppl,ps),again=seen.has(x.place);seen.add(x.place);
+    if(told===x){const acts=actLines(stayItems.filter(i=>i.act),tl,'there');out.push(...acts);if(x===last&&stays.length>1)out.push(tag(T.sleepHere,ids(x)))}
+    else{out.push(tag(first?T.begin(w):x===last&&stays.length>1?T.endC(pd,w,again):T.at(pd||tl.p(),w,again),ids(x)));out.push(...actLines(stayItems,tl,'there'))}
+    for(const i of outs){const lp=tl.lead(mins(i.start)),who=cap(S.people[i.person]?.name||'');out.push(tag(T.outing(lp||tl.p(),who,actSay(i.act)),[i.id]));comp=i.person}
     stay=x;first=false});
+  return out}
+// a short look at the days after tomorrow, until she sleeps where she sleeps tonight again
+function aheadLines(){const T=sp();if(!T.dayGo)return [];let prev=sleepPlace(addD(today(),1));const out=[],slept=[0,-1,-2,-3,-4,-5,-6].map(k=>sleepPlace(addD(today(),k)));
+  for(let n=2;n<=5;n++){const d=addD(today(),n),g=segs(itemsFor(d));if(!g.length)break;
+    const st=g.filter(x=>!x.ride&&x.place),f=st[0],l=st[st.length-1],go=[];
+    g.forEach(x=>{if(x.ride)return;const host=S.places[x.place]?.owner;
+      if(x!==f&&!(x===l&&l.place===f.place)){const nn=(x===l&&x.place!==prev&&slept.includes(x.place)?'terug ':'')+naarP(x.place);if(nn&&!go.includes(nn))go.push(nn)}
+      x.items.filter(i=>!i.place&&i.act&&i.person&&i.person!==host).forEach(i=>{const a=actSay(i.act);if(a&&!go.includes(a))go.push(a)})});
+    const dn=cap(t().days[d.getDay()]);out.push(go.length?T.dayGo(dn,listJoin(go)):T.dayStay(dn,plSay(f?.place)));
+    if(!l||l.place!==prev)break;prev=l.place}
   return out}
 function sayItem(i){const T=sp(),p=plSay(i.place);
   if(!p&&i.act)return T.doing(actSay(i.act)).replace(/\.$/,withP([i.person],'')+'.');
@@ -477,7 +499,7 @@ function sayItem(i){const T=sp(),p=plSay(i.place);
 function sayNow(){const T=sp(),td=today(),n=nowMin(),its=itemsFor(td),g=segs(its);
   const out=[`${T.hi(n)}${S.cfg.name?' '+S.cfg.name:''}!`,T.day(t().days[td.getDay()]),T.podNow(podOf(n))];
   if(n<sleepM())out.push(...itemsAll(td).filter(i=>i._off&&mins(i.end)>n).map(i=>tag(sp().cancel(cap(what(i))),[i.id])));
-  if(n>=sleepM()||n<wakeM()){const st=g.filter(x=>x.place),sg=n>=sleepM()?st[st.length-1]:st[0];if(sg)out.push(T.sleepAt(plSay(sg.place)));out.push(T.sleepNow);const c=countLine(td);if(c)out.push(c);return out}
+  if(n>=sleepM()||n<wakeM()){const st=g.filter(x=>x.place),sg=n>=sleepM()?st[st.length-1]:st[0];if(sg)out.push(T.sleepAt(plSay(sg.place)));out.push(T.sleepNow);const c=countLine(td);if(c)out.push(...[].concat(c));return out}
   if(fullDay(g,td)){out.push(T.whole(T.rel(0),plSay(g[0].place)+withP(g[0].people,plSay(g[0].place))));
     const cur=its.find(i=>mins(i.start)<=n&&n<mins(i.end)),nx=its.find(i=>mins(i.start)>n&&i.act&&i.act!==cur?.act);
     if(cur?.act)out.push(T.nowDo(actSay(cur.act)));if(nx)out.push(T.nextDo(actSay(nx.act)));else out.push(T.sleepThere||T.sleepAt(plSay(g[0].place)))}
@@ -487,12 +509,14 @@ function sayNow(){const T=sp(),td=today(),n=nowMin(),its=itemsFor(td),g=segs(its
     if(ci>=0){const c=g[ci];
       if(c.ride){const pid=c.people[0];out.push(T.nowDo(actSay(c.items[0].act)).replace(/\.$/,withP([pid].filter(Boolean),'')+'.'))}
       else{const ps=plSay(c.place);if(ps)out.push(T.nowAt(ps+withP(c.people,ps)));const ca=c.items.find(i=>mins(i.start)<=n&&n<mins(i.end));if(ca?.act)out.push(T.nowDo(actSay(ca.act)))}}
-    if(ni>=0){const x=g[ni];
+    const fut=new Set(g.slice(ni>=0?ni:g.length).flatMap(x=>x.items.map(i=>i.id))),rest=ni>=0&&T.bring?story(g,false,td).filter(l=>{const ids=LINEIDS[l]||[];return ids.length&&ids.every(id=>fut.has(id))}):[];
+    if(rest.length){rest[0]=rest[0].replace(/^(En daarna|Daarna|En dan|Dan|Als dat gedaan is,) /,T.soon+' ');out.push(...rest)}
+    else if(ni>=0){const x=g[ni];
       if(x.ride){out.push(sayRide(x,stay,false,T.soon));const y=g[ni+1];if(y&&!y.ride&&y.place){const ps=plSay(y.place);out.push(T.thenAt(ps+withP(y.people,ps),''))}}
       else{const ps=plSay(x.place),again=g.slice(0,ni).some(y=>!y.ride&&y.place===x.place);out.push(ps?T.nextAt(ps+withP(x.people,ps),again):T.nextDo(listJoin(x.acts)))}}
     else if(stay){const sl=g.filter(x=>!x.ride&&x.place).pop().place;out.push(ci>=0&&!g[ci].ride&&g[ci].place===sl&&T.sleepThere?T.sleepThere:T.sleepAt(plSay(sl)))}
   }else out.push(T.nothing);
-  const c=countLine(td);if(c)out.push(c);
+  const c=countLine(td);if(c)out.push(...[].concat(c));
   return out}
 function sayDay(d){const T=sp(),diff=Math.round((d-today())/864e5),dn=t().days[d.getDay()],its=itemsFor(d),g=segs(its),past=diff<0;
   const out=[T.head(diff,dn)];
