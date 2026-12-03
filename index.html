@@ -699,7 +699,7 @@ const bestLocal=()=>voices[0]&&sc(voices[0])>=9?voices[0]:null;
 try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if($('#edOv').classList.contains('on')&&S.tab==='settings')renderEd()}}catch(e){}
 function stopTalk(){try{window.FlemishTTS?.stop()}catch(e){}document.querySelectorAll('.spk').forEach(b=>b.classList.remove('loading'));try{speechSynthesis.cancel()}catch(e){}try{tts?.stop()}catch(e){}talkUI(false)}
 // how a name should sound: only the voice hears this spelling, the screen keeps the real name
-const SAYAS_DEF={Deborah:'Déborah'};
+const SAYAS_DEF={Deborah:'Débora'};
 const sayAs=()=>({...SAYAS_DEF,...(S.cfg.sayAs||{})});
 function fixSay(t){const m=sayAs();for(const w in m)if(m[w])t=t.replace(new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','g'),m[w]);return t}
 function speak(lines,force){if(typeof lines==='string')lines=[lines];lines=lines.filter(Boolean);if(!lines.length)return;
@@ -900,7 +900,7 @@ function renderEd(){const T=t(),F=S.form,d=parse(S.sel),its=itemsAll(d);
     <p class="note">${tts?T.vGood:T.vNo}</p>
     <label class="f">🗣️ Uitspraak van namen</label><p class="note" style="margin:0 0 6px">Spreekt de stem een naam raar uit? Schrijf hoe hij moet klinken en tik op ▶. Op het scherm blijft de echte naam staan.</p>
     ${[...new Set(['Deborah',...Object.keys(sayAs())])].map(w=>`<div class="row" style="align-items:center;gap:8px;margin:4px 0"><b style="min-width:90px">${esc(w)}</b><input type="text" class="grow" data-sayas="${esc(w)}" value="${esc(sayAs()[w]||'')}" placeholder="${esc(w)}"><button class="btn ghost" data-saytest="${esc(w)}">▶</button></div>`).join('')}
-    ${['Déborah','Débora','Debora','Debóra','Deebora'].map(v=>`<button class="btn ghost" style="margin:3px" data-sayset="${v}">▶ ${v}</button>`).join('')}
+    ${['Débora','Deebora','Déébora','Dee-bora','Dééb-ora'].map(v=>`<button class="btn ghost" style="margin:3px" data-sayset="${v}">▶ ${v}</button>`).join('')}
     <div class="row" style="gap:8px;margin-top:6px"><input type="text" class="grow" id="sayNewW" placeholder="Andere naam, bv. Akabe"><button class="btn" id="sayNewB">+</button></div>
     <details class="card" style="margin-top:10px"${S.tts&&S.tts.url?'':' open'}><summary><b>🌐 ${T.azT}</b> ${azOK()?'✅':''}</summary><p class="note">${T.azH}</p>
     <label class="f" for="azUrl">${T.azU}</label><input type="url" id="azUrl" style="width:100%" value="${esc(S.tts?.url||'')}" placeholder="https://script.google.com/macros/s/…/exec">
