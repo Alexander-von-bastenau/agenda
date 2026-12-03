@@ -138,18 +138,24 @@ window.FlemishTTS = (() => {
       s.onended = () => res(); src = s; s.start();
     });
   }
+  // Whole sentences go to Azure together (one request per ~550 characters), so the voice keeps
+  // one natural melody and flows; the highlight follows along by estimated position in the text.
   async function sayCloud(lines, { url, key, voice = 'dena', speed = .9, onLine } = {}) {
-    const my = ++gen;
-    const gap = ctx.createBuffer(1, Math.round(ctx.sampleRate * .3), ctx.sampleRate);
-    const get = t => cloudGet(url, key, voice, speed, t);
-    let next = get(lines[0]);
-    for (let i = 0; i < lines.length; i++) {
-      const buf = await next; if (my !== gen) return;
-      if (i + 1 < lines.length) next = get(lines[i + 1]);
-      try { onLine && onLine(i); } catch (e) {}
-      await playBuf(buf, my); if (my !== gen) return;
-      if (i + 1 < lines.length) await playBuf(gap, my);
-    }
+    const my = ++gen, chunks = [];
+    lines.forEach((t, i) => { const c = chunks[chunks.length - 1];
+      if (c && c.text.length + t.length < 550) { c.text += ' ' + t; c.idx.push(i); } else chunks.push({ text: t, idx: [i] }); });
+    const jobs = chunks.map(c => cloudGet(url, key, voice, speed, c.text));
+    jobs.forEach(j => j.catch(() => {}));
+    let timers = [];
+    try {
+      for (const c of chunks) {
+        const buf = await jobs[chunks.indexOf(c)]; if (my !== gen) return;
+        const total = c.text.length; let pos = 0;
+        timers = c.idx.map(i => { const at = pos / total * buf.duration * 1000; pos += lines[i].length + 1;
+          return setTimeout(() => { if (my === gen) try { onLine && onLine(i); } catch (e) {} }, at); });
+        await playBuf(buf, my); if (my !== gen) return;
+      }
+    } finally { timers.forEach(clearTimeout); }
   }
   function stop() { gen++; try { src && src.stop(); } catch (e) {} }
   return { say, sayCloud, stop, unlock, load, ready: () => !!sess, test: async (t, v = 'nathalie') => { await load(v); return synth(t, .9); } };
