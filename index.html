@@ -662,18 +662,18 @@ function openDay(k,talk=true){S.open=k;const d=parse(k),T=t(),its=itemsAll(d),w=
   const MINH=72,GAP=8,cl=m=>Math.max(w,Math.min(s,m)),pts=[...new Set([w,s,...its.flatMap(i=>[cl(mins(i.start)),cl(mins(i.end))])])].sort((a,b)=>a-b),pos=[70];
   for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],tight=its.some(i=>cl(mins(i.start))===a&&cl(mins(i.end))===b);pos[k]=pos[k-1]+Math.max((b-a)*PX,tight?MINH+GAP:0)}
   const y=m=>{m=cl(m);let k=pts.findIndex(p=>p>=m);if(k<=0)return pos[0];return pos[k-1]+(pos[k]-pos[k-1])*(m-pts[k-1])/(pts[k]-pts[k-1])};
-  let hrs='';for(let h=Math.ceil(w/60);h*60<=s;h++)hrs+=`<div class="hr" style="top:${y(h*60)}px"><b>${pad(h)}:00</b></div>`;
+  let hrs='';for(let h=Math.ceil(w/60);h*60<=s;h++)if(h!==12&&h!==18)hrs+=`<div class="hr" style="top:${y(h*60)}px"><b>${pad(h)}:00</b></div>`;
   hrs+=[[720,'🌤️ '+cap(PART_NAME.mi)],[1080,'🌆 '+cap(PART_NAME.av)]].filter(([m])=>m>w&&m<s).map(([m,l])=>`<div class="dp" style="top:${y(m)-2}px"><b>${l.replace(' ','<br>')}</b></div>`).join('');
   const wP=S.places[wakePlace(d)],nP=S.places[sleepPlace(d)],opn=S.canWrite&&d>=today()?openParts(d):[],ob2={mo:[w,720],mi:[720,1080],av:[1080,s],dag:[w,s]};
   const opnH=opn.filter(o=>ob2[o.p]).map(o=>{const [a,b]=ob2[o.p];return `<div class="opn" style="top:${y(a)+6}px;height:${Math.max(60,y(b)-y(a)-12)}px">❓ ${cap(PART_NAME[o.p])}: ${OPENWHY[o.why]}</div>`}).join('');
   const blocks=its.map(i=>{const a=mins(i.start),b=mins(i.end),top=y(a),hgt=Math.max(MINH,y(b)-top-GAP);
     const cls=i._off?' off'+(hgt<90?' short':''):(isT&&b<=n?' done':'')+(isT&&a<=n&&n<b?' cur':'')+(d<today()?' done':'')+(hgt<90?' short':'');
     return `<button class="blk${cls}" style="top:${top}px;height:${hgt}px;--pc:${colOf(i)}" data-id="${esc(i.id)}" data-say="${esc(i._off?sp().cancel(cap(what(i))):sayItem(i))}"><span class="in"><span class="syms">${symsOf(i)}</span><span class="meta"><b>${esc(i.start)} – ${esc(i.end)}${i.star?' ⭐':''}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</span></span></button>`}).join('');
-  const H=y(s)+90;
+  const bot=Math.max(y(s),...its.map(i=>{const t0=y(mins(i.start));return t0+Math.max(MINH,y(mins(i.end))-t0-GAP)})),H=bot+100;
   const line=isT&&n>=w&&n<=s?`<div class="nowline" id="nowline" style="top:${y(n)}px">${ava(meP(),'me')}</div>`:'';
   $('#daySheet').innerHTML=`<div class="sheet-h"><div class="dayhead" style="${cv(d)}"><b>${cap(T.days[d.getDay()])}</b><span>${d.getDate()} ${T.mon[d.getMonth()]}</span></div><button class="spk${speaking?' talk':''}" data-spkday="${k}" aria-label="Voorlezen">🔊</button>${S.canWrite?`<button class="edbtn holdbtn" data-hold="plan:${k}" aria-label="${T.planDay}" title="${T.holdHint}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>✏️</button>`:''}<button class="close" data-x="day" aria-label="${T.close}">✕</button></div>
 
-  <div class="tl" style="height:${H}px"><div class="endcap" style="top:0">☀️${wP?plTile(wP):''}<em>${cap(PART_NAME.mo)}</em></div>${hrs}${opnH}${its.length?blocks:''}<div class="endcap" style="top:${y(s)+14}px">🌙${opn.some(o=>o.p==='ni'||o.p==='dag')?'<span class="tile qm" style="--pc:#c62828">❓</span>':nP&&!(d>=today()&&openParts(d).some(o=>o.p==='ni'))?plTile(nP):''}<em>${cap(PART_NAME.ni)}</em></div>${line}</div>${(()=>{const ns=S.notes.filter(x=>x.day===k);return ns.length?`<div class="hnotes"><h4>📝 ${T.dayNotes}</h4>${ns.map(msgHTML).join('')}</div>`:''})()}`;
+  <div class="tl" style="height:${H}px"><div class="endcap" style="top:0">☀️${wP?plTile(wP):''}<em>${cap(PART_NAME.mo)}</em></div>${hrs}${opnH}${its.length?blocks:''}<div class="endcap" style="top:${bot+14}px">🌙${opn.some(o=>o.p==='ni'||o.p==='dag')?'<span class="tile qm" style="--pc:#c62828">❓</span>':nP&&!(d>=today()&&openParts(d).some(o=>o.p==='ni'))?plTile(nP):''}<em>${cap(PART_NAME.ni)}</em></div>${line}</div>${(()=>{const ns=S.notes.filter(x=>x.day===k);return ns.length?`<div class="hnotes"><h4>📝 ${T.dayNotes}</h4>${ns.map(msgHTML).join('')}</div>`:''})()}`;
   if(!$('#dayOv').classList.contains('on')){$('#dayOv').classList.add('on');
     requestAnimationFrame(()=>{const el=$('#nowline')||$('#daySheet .blk.cur');if(el)el.scrollIntoView({block:'center'})})}
 }
