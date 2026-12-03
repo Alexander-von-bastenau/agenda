@@ -141,10 +141,12 @@ window.FlemishTTS = (() => {
   // Azure needs ~2-5 s for one or two sentences but 30+ s for a long text, which made the old
   // version time out and fall back to the robotic offline voice. So: small pieces of one or two
   // sentences, all asked at once, played one after the other with a short calm pause between them.
-  const PIECE = 170, PAUSE = .32;
+  // A piece is one part of the story: the greeting, then each day on its own. That keeps one
+  // natural melody per day and puts the pauses where a person would pause anyway.
+  const PAUSE = .45, DAYSTART = /^(Morgen is het|Dan is het|Nog \d+ keer slapen|Vandaag|Mañana|Tomorrow)/;
   function pieces(lines) { const chunks = [];
-    lines.forEach((t, i) => { const c = chunks[chunks.length - 1];
-      if (c && c.text.length + t.length < PIECE && c.idx.length < 2) { c.text += ' ' + t; c.idx.push(i); } else chunks.push({ text: t, idx: [i] }); });
+    lines.forEach((t, i) => { const c = chunks[chunks.length - 1], cap = chunks.length === 1 ? 170 : 330;
+      if (c && !DAYSTART.test(t) && c.text.length + t.length < cap) { c.text += ' ' + t; c.idx.push(i); } else chunks.push({ text: t, idx: [i] }); });
     return chunks; }
   async function getPiece(url, key, voice, speed, text) {
     for (let k = 0; k < 2; k++) { try { return await cloudGet(url, key, voice, speed, text); } catch (e) { if (k) throw e; } } }
