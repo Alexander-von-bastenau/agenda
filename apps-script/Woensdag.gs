@@ -32,14 +32,14 @@ function installeer() {
 function testNu() { woensdag(Session.getEffectiveUser().getEmail()); }
 
 function woensdag(alleen) {
-  const items = lees('items'), places = kaart(lees('places')), people = kaart(lees('people'));
+  const items = lees('items'), places = kaart(lees('places')), people = kaart(lees('people')), days = kaart(lees('days')), claims = lees('claims');
   const cfgDoc = haal('config/main'), cfg = cfgDoc ? velden(cfgDoc.fields) : {};
   const naam = cfg.name || 'Deborah';
   const vandaag = middernacht(new Date());
   // van de eerstvolgende vrijdag tot en met maandag
   let vr = new Date(vandaag); while (vr.getDay() !== 5) vr.setDate(vr.getDate() + 1);
   const dagen = [0, 1, 2, 3].map(n => { const d = new Date(vr); d.setDate(d.getDate() + n); return d; });
-  const ctx = { items, places, people, wake: min(cfg.wake) ?? 420, sleep: min(cfg.sleep) ?? 1260 };
+  const ctx = { items, places, people, days, claims, wake: min(cfg.wake) ?? 420, sleep: min(cfg.sleep) ?? 1260, sleepW: cfg.sleepW };
   const lijnen = [], open = [];
   for (const d of dagen) {
     const o = openDelen(d, ctx), dn = DAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()];
@@ -72,24 +72,39 @@ function opDag(d, ctx) {
     .sort((a, b) => min(a.start) - min(b.start));
 }
 const isRit = i => !i.place && RIT.includes(i.act);
-function slaapt(d, ctx) { const p = opDag(d, ctx).filter(i => i.place); return p.length ? p[p.length - 1].place : ''; }
+// waar ze die nacht slaapt: nooit gokken (zelfde regel als sleepInfo in de app)
+function bedtijd(d, ctx) { return min((ctx.days[sleutel(d)] || {}).sleep) ?? min((ctx.sleepW || {})[d.getDay()]) ?? ctx.sleep; }
+function slaapt(d, ctx) {
+  const k = sleutel(d), x = ctx.days[k] || {};
+  if (x.sleepAt && ctx.places[x.sleepAt]) return x.sleepAt;
+  const c = ctx.claims.filter(c => (c.date || c.id) === k && c.sleep && ctx.places[c.place]).sort((a, b) => min(a.to) - min(b.to)).pop();
+  if (c) return c.place;
+  const its = opDag(d, ctx), l = its.filter(i => i.place).pop(); if (!l || isRit(its[its.length - 1])) return '';
+  const m = new Date(d); m.setDate(d.getDate() + 1);
+  const nx = opDag(m, ctx).find(i => i.place), laat = min(l.end) >= bedtijd(d, ctx) - 60;
+  return (laat && (l.repeat || (ctx.places[l.place] || {}).owner)) || (l.repeat && nx && nx.repeat && nx.place === l.place) ? l.place : '';
+}
+// waar ze wakker wordt als de vorige nacht niet ingevuld is: alleen een plaats waar ze al 's morgens vroeg is
+function wakker(d, ctx) {
+  const g = new Date(d); g.setDate(d.getDate() - 1); const y = slaapt(g, ctx); if (y) return y;
+  const f = opDag(d, ctx)[0]; return f && f.place && min(f.start) <= ctx.wake + 120 ? f.place : '';
+}
 function openDelen(d, ctx) {
   const its = opDag(d, ctx); if (!its.length) return [{ p: 'dag', why: 'leeg' }];
-  const gisteren = new Date(d); gisteren.setDate(d.getDate() - 1);
-  const stays = its.filter(i => i.place), w = ctx.wake, s = ctx.sleep, bad = new Set();
+  const stays = its.filter(i => i.place), w = ctx.wake, s = bedtijd(d, ctx), bad = new Set();
   const delen = { mo: [w, 720], mi: [720, 1080], av: [1080, s] }, deelVan = m => m < 720 ? 'mo' : m < 1080 ? 'mi' : 'av';
-  let t0 = w, laatst = slaapt(gisteren, ctx) || (stays[0] || {}).place, rit = false;
+  let t0 = w, laatst = wakker(d, ctx), rit = false;
+  const gat = (a, b, voor, na) => { if (b - a < 30 || (voor && voor === na)) return;
+    for (const p in delen) { const [x, y] = delen[p]; if (Math.min(b, y) - Math.max(a, x) >= 30) bad.add(p + ':waar'); } };
   for (const i of its) {
     const a = min(i.start), b = min(i.end);
-    if (a > t0) { const nxt = i.place || (stays.find(j => min(j.start) >= a) || {}).place || laatst;
-      if (a - t0 >= 30 && !(laatst && laatst === nxt)) for (const p in delen) { const [x, y] = delen[p]; if (Math.min(a, y) - Math.max(t0, x) >= 30) bad.add(p + ':waar'); } }
+    if (a > t0) { const nxt = i.place || (stays.find(j => min(j.start) >= a) || {}).place; gat(t0, a, laatst, nxt || laatst); }
     if (i.place && laatst && i.place !== laatst && !rit) bad.add(deelVan(a) + ':rit');
     if (isRit(i)) rit = true; else if (i.place) { laatst = i.place; rit = false; }
     t0 = Math.max(t0, b);
   }
+  gat(t0, s, laatst, slaapt(d, ctx));
   if (isRit(its[its.length - 1]) || !slaapt(d, ctx)) bad.add('ni:waar');
-  const morgen = new Date(d); morgen.setDate(d.getDate() + 1);
-  if (its.every(i => i.repeat) && !opDag(morgen, ctx).length) { bad.add('av:waar'); bad.add('ni:waar'); }
   const res = []; for (const k of bad) { const [p, why] = k.split(':'); if (!res.some(r => r.p === p)) res.push({ p, why }); }
   return res.sort((a, b) => 'mo mi av ni'.indexOf(a.p) - 'mo mi av ni'.indexOf(b.p));
 }
