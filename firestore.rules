@@ -37,13 +37,41 @@ service cloud.firestore {
     }
     // a plan that comes from a claim follows that claim: only that person or the admin changes it
     match /items/{id} {
-      function free(d) { return d.get('claim', '') == '' || isAdmin(); }
-      function was(c) { return !exists(/databases/$(database)/documents/claims/$(c)) || get(/databases/$(database)/documents/claims/$(c)).data.uid == request.auth.uid; }
-      function will(c) { return getAfter(/databases/$(database)/documents/claims/$(c)).data.uid == request.auth.uid; }
+      function free(d) { return isAdmin() || (d.get('claim', '') == '' && (d.get('priv', false) == false || d.get('by', '') == request.auth.uid)); }
+      function was(c) { return c != '' && (!exists(/databases/$(database)/documents/claims/$(c)) || get(/databases/$(database)/documents/claims/$(c)).data.uid == request.auth.uid); }
+      function will(c) { return c != '' && getAfter(/databases/$(database)/documents/claims/$(c)).data.uid == request.auth.uid; }
       allow read: if isMember();
-      allow create: if canEdit() && (free(request.resource.data) || will(request.resource.data.claim));
-      allow update: if canEdit() && (free(resource.data) || was(resource.data.claim)) && (free(request.resource.data) || will(request.resource.data.claim));
-      allow delete: if canEdit() && (resource == null || free(resource.data) || was(resource.data.claim));
+      allow create: if canEdit() && (free(request.resource.data) || will(request.resource.data.get('claim', '')));
+      allow update: if canEdit() && (free(resource.data) || was(resource.data.get('claim', ''))) && (free(request.resource.data) || will(request.resource.data.get('claim', '')));
+      allow delete: if canEdit() && (resource == null || free(resource.data) || was(resource.data.get('claim', '')));
+    }
+    // what, where and with whom of a private appointment: the chosen people, the admin and Deborah's tablet
+    match /privitems/{id} {
+      function item() { return getAfter(/databases/$(database)/documents/items/$(id)).data; }
+      allow read: if isMember() && (me().role in ['admin', 'viewer'] || (canEdit() && request.auth.uid in resource.data.to));
+      allow create: if canEdit() && request.resource.data.by == request.auth.uid && request.resource.data.to is list && item().priv == true && item().by == request.auth.uid;
+      allow update: if canEdit() && (isAdmin() || resource.data.by == request.auth.uid) && request.resource.data.by == resource.data.by && request.resource.data.to is list;
+      allow delete: if canEdit() && (isAdmin() || resource == null || resource.data.by == request.auth.uid);
+    }
+    // contacts and things to know (also health): only who was chosen
+    match /info/{id} {
+      function sees(d) { return isAdmin() || d.by == request.auth.uid || 'all' in d.to || request.auth.uid in d.to; }
+      allow read: if canEdit() && sees(resource.data);
+      allow create: if canEdit() && request.resource.data.by == request.auth.uid && request.resource.data.to is list;
+      allow update: if canEdit() && (isAdmin() || resource.data.by == request.auth.uid) && request.resource.data.by == resource.data.by && request.resource.data.to is list;
+      allow delete: if canEdit() && (isAdmin() || resource.data.by == request.auth.uid);
+    }
+    match /tasks/{id} {
+      allow read: if canEdit();
+      allow create: if canEdit() && request.resource.data.by == request.auth.uid;
+      allow update: if canEdit() && request.resource.data.by == resource.data.by;
+      allow delete: if isAdmin() || (canEdit() && resource.data.by == request.auth.uid);
+    }
+    // who changed what: written once, never rewritten
+    match /history/{id} {
+      allow read: if canEdit();
+      allow create: if canEdit() && request.resource.data.by == request.auth.uid;
+      allow delete: if isAdmin();
     }
     match /chat/{id} {
       allow read: if canEdit();
