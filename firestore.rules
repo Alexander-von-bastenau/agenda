@@ -11,7 +11,8 @@ service cloud.firestore {
     }
     match /members/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
-      allow read: if isMember();
+      // e-mail addresses are for the family, not for Deborah's tablet
+      allow read: if canEdit();
       allow create: if request.auth != null && request.auth.uid == uid && ((request.resource.data.role == 'admin' && !exists(/databases/$(database)/documents/meta/boot) && getAfter(/databases/$(database)/documents/meta/boot).data.owner == uid) || (request.resource.data.invite != '' && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.role == request.resource.data.role && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.get('used', request.auth.uid) == request.auth.uid));
       allow update: if isAdmin() || (request.auth != null && request.auth.uid == uid && request.resource.data.role == resource.data.role);
       allow delete: if isAdmin();
@@ -29,6 +30,20 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if canEdit() && request.resource.data.uid == request.auth.uid;
       allow update, delete: if isAdmin() || (canEdit() && resource.data.uid == request.auth.uid);
+    }
+    // the list of claimed moments per day, so two people cannot take the same moment at once
+    match /claimdays/{day} {
+      allow read, write: if canEdit();
+    }
+    // a plan that comes from a claim follows that claim: only that person or the admin changes it
+    match /items/{id} {
+      function free(d) { return d.get('claim', '') == '' || isAdmin(); }
+      function was(c) { return !exists(/databases/$(database)/documents/claims/$(c)) || get(/databases/$(database)/documents/claims/$(c)).data.uid == request.auth.uid; }
+      function will(c) { return getAfter(/databases/$(database)/documents/claims/$(c)).data.uid == request.auth.uid; }
+      allow read: if isMember();
+      allow create: if canEdit() && (free(request.resource.data) || will(request.resource.data.claim));
+      allow update: if canEdit() && (free(resource.data) || was(resource.data.claim)) && (free(request.resource.data) || will(request.resource.data.claim));
+      allow delete: if canEdit() && (resource == null || free(resource.data) || was(resource.data.claim));
     }
     match /chat/{id} {
       allow read: if canEdit();
@@ -58,8 +73,8 @@ service cloud.firestore {
       }
     }
     match /{col}/{id} {
-      allow read: if isMember() && col in ['people', 'places', 'items', 'days', 'dates', 'notes'];
-      allow write: if canEdit() && col in ['people', 'places', 'items', 'days', 'dates', 'notes'];
+      allow read: if isMember() && col in ['people', 'places', 'days', 'dates', 'notes'];
+      allow write: if canEdit() && col in ['people', 'places', 'days', 'dates', 'notes'];
     }
   }
 }

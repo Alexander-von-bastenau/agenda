@@ -68,7 +68,7 @@ function sleutel(d) { return Utilities.formatDate(d, 'Europe/Brussels', 'yyyy-MM
 function middernacht(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
 function opDag(d, ctx) {
   const k = sleutel(d), wd = d.getDay();
-  return ctx.items.filter(i => i.start && !(i.off || []).includes(k) && (i.date === k || (i.repeat && i.weekday === wd && k >= i.date && !(i.skip || []).includes(k))))
+  return ctx.items.filter(i => i.start && !i.maybe && !(i.off || []).includes(k) && (i.date === k || (i.repeat && i.weekday === wd && k >= i.date && !(i.skip || []).includes(k))))
     .sort((a, b) => min(a.start) - min(b.start));
 }
 const isRit = i => !i.place && RIT.includes(i.act);
