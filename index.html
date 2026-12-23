@@ -169,6 +169,36 @@ input[type=time]{max-width:160px}
 .q15 i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;opacity:.45}
 .q15 i.on{background:currentColor;opacity:1}
 .moons{font-size:30px;letter-spacing:2px}
+/* her first screen: now, next and tonight, each one big picture that speaks */
+body:not(.week) .wkview{display:none}body:not(.week) .status{position:fixed;inset-inline-start:10px;bottom:2px;padding:0;pointer-events:none}body.week #nu{display:none}
+.nu{padding:14px;display:grid;gap:16px;min-height:100dvh;grid-template-rows:auto 1fr auto;box-sizing:border-box}
+.nuh{display:flex;gap:14px;align-items:center;background:var(--c);color:var(--k);border-radius:28px;padding:10px 14px}
+.nuh .ava{width:72px;height:72px;font-size:42px}.nuh .dn{flex:1;font-weight:700;font-size:1.3rem}.nuh .spk{width:104px;height:80px;border-radius:24px;box-shadow:none;font-size:46px}
+.nuh .edit{position:relative}
+.nuc{display:grid;gap:16px;grid-template-columns:1.35fr 1fr 1fr;min-height:0}.nuc.two{grid-template-columns:1.35fr 1fr}.nuc.one{grid-template-columns:1fr}
+.nucard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--soft);color:var(--ink);border:6px solid var(--line);border-radius:36px;padding:56px 12px 18px;position:relative;min-width:0}
+.nucard .lab{position:absolute;top:12px;inset-inline:0;text-align:center;font-weight:700;font-size:1.15rem;opacity:.7;letter-spacing:.04em}
+.nucard.now1{border-color:#ffcc00;border-width:10px}.nucard.night1{background:#2b2760;color:#fff;border-color:#2b2760}
+.nucard.saying{outline:8px solid #ffcc00;outline-offset:3px}
+.nucard .pics{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+.nucard .tile{width:clamp(92px,14vw,176px);height:clamp(92px,14vw,176px);font-size:clamp(56px,8.5vw,108px);border-radius:30px}
+.nucard .ava{width:clamp(84px,11vw,140px);height:clamp(84px,11vw,140px);font-size:clamp(48px,6.5vw,84px)}
+.nucard:not(.now1) .tile{width:clamp(84px,11vw,136px);height:clamp(84px,11vw,136px);font-size:clamp(50px,6.8vw,84px)}
+.nucard:not(.now1) .ava{width:clamp(72px,8.5vw,108px);height:clamp(72px,8.5vw,108px);font-size:clamp(40px,5vw,64px)}
+.nucard .mark{position:absolute;top:-6px;inset-inline-start:-6px}.nucard .mark .ava{width:76px!important;height:76px!important;font-size:44px!important}
+.qs{width:1.1em;height:1.1em;border-radius:50%;border:5px dashed currentColor;display:inline-grid;place-items:center;font-weight:800;opacity:.75;box-sizing:border-box;font-size:clamp(50px,7vw,90px);line-height:1}.step .qs{font-size:48px}.nucard .ask{font-size:clamp(60px,9vw,110px);line-height:1}
+.wait{display:flex;gap:8px}.wait i{width:26px;height:26px;border-radius:50%;border:4px solid #b98900;box-sizing:border-box}.wait i.on{background:#ffb700}
+.nuf{display:flex;gap:14px;align-items:stretch}.stay{flex:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;background:var(--soft);color:var(--ink);border-radius:28px;padding:10px 14px;min-height:96px}
+.stay.saying{outline:6px solid #ffcc00}.stay .m{font-size:46px;line-height:1}.stay .m.gone{opacity:.22;filter:grayscale(1)}.stay .tile{width:76px;height:76px;font-size:44px;border-radius:20px}.stay .arr{font-size:36px}
+.toWk{width:112px;flex:none;border-radius:28px;background:var(--soft);display:flex;gap:4px;align-items:center;justify-content:center;padding:10px}.toWk i{width:9px;height:54px;border-radius:5px;background:var(--c)}
+.toNu{display:block;margin:0 auto 12px;border-radius:28px;background:var(--soft);padding:6px 34px}.toNu .ava{width:72px;height:72px;font-size:42px}
+.steps{display:grid;gap:14px;padding:6px 0 30px}.step{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--soft);color:var(--ink);border:5px solid var(--pc,var(--line));border-radius:28px;padding:12px 18px;width:100%;box-sizing:border-box;text-align:start;position:relative}
+.step.done{opacity:.4}.step.off .tile,.step.off .ava{filter:grayscale(1);opacity:.45}.step .x{font-size:54px;color:#c62828;line-height:1;font-weight:800}.step.cur{border-color:#ffcc00;border-width:9px}.step.say{outline:7px solid #ffcc00}
+.step .meta{margin-inline-start:auto;text-align:end;font-size:.95rem}.step .meta small{display:block}.step.nt{background:#2b2760;color:#fff;border-color:#2b2760}.dnarr{text-align:center;font-size:30px;line-height:.6;opacity:.5}
+@media(orientation:portrait),(max-width:760px){.nuc,.nuc.two{grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr}.nuc .now1{grid-column:1/-1}.nuc.two .nucard:not(.now1){grid-column:1/-1}.nuc.one{grid-template-rows:1fr}
+.nucard .tile{width:clamp(80px,21vw,190px);height:clamp(80px,21vw,190px);font-size:clamp(48px,13vw,116px)}.nucard .ava{width:clamp(66px,17vw,150px);height:clamp(66px,17vw,150px);font-size:clamp(38px,10vw,88px)}
+.nucard:not(.now1) .tile{width:clamp(64px,17vw,150px);height:clamp(64px,17vw,150px);font-size:clamp(38px,10vw,92px)}.nucard:not(.now1) .ava{width:clamp(50px,12.5vw,112px);height:clamp(50px,12.5vw,112px);font-size:clamp(28px,7.4vw,64px)}}
+@media(max-width:760px){.nu{gap:10px;padding:10px}.nuc,.nuc.two{gap:10px}.nucard .pics{gap:8px}.nucard .wait{gap:6px}.nucard .wait i{width:22px;height:22px}.stay{flex-wrap:nowrap}.nucard{padding-top:44px;gap:10px;border-radius:28px}.nuh .ava{width:52px;height:52px;font-size:30px}.nuh .spk{width:76px;height:60px;font-size:34px}.toWk{width:84px}.toWk i{width:6px;height:40px}.stay{min-height:64px;gap:4px;padding:8px}.stay .m{font-size:clamp(18px,6vw,28px)}.stay .arr{font-size:22px}.stay .tile{width:46px;height:46px;font-size:27px}.nucard .mark .ava{width:56px!important;height:56px!important;font-size:32px!important}}
 body.night{color-scheme:dark;--bg:#12102a;--ink:#f1eeff}
 body.night .board,body.night .wk-h .arrow,body.night .dots{opacity:.4}
 .day .stack .off{opacity:.5;filter:grayscale(1)}
@@ -176,7 +206,7 @@ body.night .board,body.night .wk-h .arrow,body.night .dots{opacity:.4}
 .day .stack .off::after{position:absolute;inset:0;display:grid;place-items:center;font-size:1.6em;filter:none}
 .blk.off{filter:grayscale(.9);opacity:.6;background-image:repeating-linear-gradient(135deg,transparent 0 14px,rgba(0,0,0,.08) 14px 28px)}
 .blk.off .in::after{margin-inline-start:6px;font-size:44px}
-.blk.say{outline:7px solid #ffcc00;z-index:3}
+.blk2.say{outline:7px solid #ffcc00;z-index:3}
 .special{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff3c4;color:#2b2118;border-radius:22px;padding:10px 16px;margin:6px 0 14px;font-size:20px}
 .special .big{font-size:52px;line-height:1}
 .special .ava{width:64px;height:64px;font-size:36px}
@@ -315,8 +345,10 @@ input[type=time]{max-width:none;min-width:9ch}
 <script src="tts/tts.js?v=7" defer></script>
 </head>
 <body>
-<main class="wrap"><section class="band"><div class="nowwrap"><button class="now" id="now" style="--c:#ccc;--k:#2b2118" aria-label="Nu"></button><button class="spk" id="spkNow" aria-label="Voorlezen">🔊</button></div></section>
-<section class="band" style="padding-top:4px">
+<main class="wrap"><section class="nu" id="nu"></section>
+<section class="band wkview"><div class="nowwrap"><button class="now" id="now" style="--c:#ccc;--k:#2b2118" aria-label="Nu"></button><button class="spk" id="spkNow" aria-label="Voorlezen">🔊</button></div></section>
+<section class="band wkview" style="padding-top:4px">
+  <button class="toNu" id="toNu" aria-label="Terug naar nu"></button>
   <div class="wk-h"><button class="arrow" id="prevW" aria-label="Vorige week">◀</button><span class="navr"><button class="arrow" id="season" aria-label="Seizoen"></button><div class="dots" id="dots" aria-hidden="true"></div></span><span class="navr"><button class="arrow" id="nextW" aria-label="Volgende week">▶</button><button class="edit holdbtn" id="edit" hidden data-hold="home" aria-label="Voor de familie (ingedrukt houden)"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>👪<b id="badge" hidden></b></button></span></div>
   <div class="board" id="board"></div>
 </section>
@@ -407,7 +439,7 @@ function symsOf(i){const pl=S.places[i.place],p=S.people[i.person];
 const SP={
 nl:{wholeF:p=>`Je bent de hele dag ${p}.`,pod:{vm:'In de voormiddag',md:"'s Middags",nm:'In de namiddag',av:"'s Avonds"},podNow:k=>`Het is nu ${({vm:'voormiddag',md:'middag',nm:'namiddag',av:'avond'})[k]}.`,rideC:(c,n)=>`${c} komt ${n} je halen.`,rideSameC:(c,n)=>`${c} vertrek je samen met ${n}.`,doC:(c,a)=>`${c} ga je ${a}.`,firstDo:a=>`Eerst ga je ${a}.`,there:(a,m)=>`Daar ga je ${m?'eerst ':''}${a}.`,begin:p=>`De dag begint ${p}.`,endC:(c,p,ag)=>c?`${c} eindigt de dag ${ag?'weer ':''}${p}.`:`En de dag eindigt ${ag?'weer ':''}${p}.`,connA:['Daarna','Dan','Als dat gedaan is,','En dan'],connP:['Daarna','Dan','En daarna'],soon:'Straks',hi:n=>n<720?'Goeiemorgen':n<1080?'Dag':'Goeieavond',day:d=>`Het is ${d}.`,whole:(h,p)=>`${h} ben je de hele dag ${p}.`,nowAt:p=>`Nu ben je ${p}.`,nowDo:a=>`Je gaat nu ${a}.`,nextDo:a=>`Straks ga je ${a}.`,nextAt:(p,ag)=>`Straks ben je ${ag?'weer ':''}${p}.`,pick:(n,tm)=>tm?`Om ${tm} komt ${n} je halen.`:`${n} komt je halen.`,special:(n,now)=>now?`Vandaag is het ${n}!`:`Dan is het ${n}.`,untilS:(k,n)=>k==1?`Morgen is het ${n}.`:`Nog ${k} keer slapen, en dan is het ${n}.`,cancel:w=>`Let op: ${w} gaat niet door.`,timeNow:tm=>`Het is nu ${tm}.`,wakeAt:tm=>`Je staat op om ${tm}.`,sleepAtT:tm=>`Om ${tm} ga je lekker slapen.`,atT:(tm,p,ag)=>`Om ${tm} ben je ${ag?'weer ':''}${p}.`,doT:(tm,a)=>`Om ${tm} ga je ${a}.`,before:p=>`Daarnet was je ${p}.`,
  nightWith:n=>`${n} is bij jou.`,sleepNow:'Het is slaaptijd. Slaap lekker.',sleepAt:p=>`Vannacht slaap je ${p}.`,sleepThere:'Vannacht slaap je daar.',sleepHere:'Daar slaap je.',bring:(c,n,to)=>`${c} brengt ${n} je ${to}.`,fetchTo:(c,n,to)=>`${c} komt ${n} je halen, en ${/dan/i.test(c)?'':'dan '}ga je ${to}.`,fetchHome:(c,n)=>`${c} komt ${n} je halen, en dan ga je mee naar ${n} thuis.`,outing:(c,n,a)=>`${c} gaat ${n} met je ${a}.`,dayGo:(d,l)=>`${d} ga je ${l}.`,dayStay:(d,p)=>`${d} ben je ${p}.`,count:(n,p)=>n==1?`Morgenavond slaap je ${p}.`:`Nog ${n} keer slapen, en dan slaap je ${p}.`,tmrPick:(pd,n)=>`Morgen ${pd} komt ${n} je halen.`,nights:(n,h,p)=>`Je slaapt nog ${n} nachten ${h}. Daarna slaap je ${p}.`,with:p=>`, samen met ${p}`,thenDay:'Dan',conn:['Eerst','Daarna','Dan','En daarna'],at:(c,p,ag)=>`${c} ben je ${ag?'weer ':''}${p}.`,atPast:(c,p)=>`${c} was je ${p}.`,doing:l=>`Je gaat ${l}.`,and:'en',ride:(tm,n)=>`Om ${tm} komt ${n} je halen.`,rideSame:(tm,n)=>`Om ${tm} vertrek je samen met ${n}.`,rideP:n=>`Daarna kwam ${n} je halen.`,thenAt:(p,u)=>`Dan ben je ${p}${u?`, tot ${u}`:''}.`,thenAtP:p=>`Dan was je ${p}.`,after:(p,ag)=>`Daarna ben je ${ag?'weer ':''}${p}.`,end:"En 's avonds ga je lekker slapen.",
- rel:(n,dn)=>n===0?'Vandaag':n===1?'Morgen':n===-1?'Gisteren':n>1?`Op ${dn}`:`Op ${dn}`,head:(n,dn)=>n===0?`Vandaag is het ${dn}.`:n===1?`Morgen is het ${dn}.`:n===-1?`Gisteren was het ${dn}.`:n>1?`Nog ${n} keer slapen, dan is het ${dn}.`:`Dat was ${dn}.`,sleepOpen:'Waar je vannacht slaapt, weten we nog niet.',nothing:'Er staat nog niets in je agenda.',hereAt:p=>`Hier ben je ${p}.`,test:'Dag! Vandaag ben je de hele dag in het instituut. Nog drie keer slapen, en dan ben je bij Jeffrey thuis.'},
+ rel:(n,dn)=>n===0?'Vandaag':n===1?'Morgen':n===-1?'Gisteren':n>1?`Op ${dn}`:`Op ${dn}`,head:(n,dn)=>n===0?`Vandaag is het ${dn}.`:n===1?`Morgen is het ${dn}.`:n===-1?`Gisteren was het ${dn}.`:n>1?`Nog ${n} keer slapen, dan is het ${dn}.`:`Dat was ${dn}.`,instead:p=>`Je bent dan ${p}.`,insteadDo:a=>`In de plaats ga je ${a}.`,sleepOpen:'Waar je vannacht slaapt, weten we nog niet.',nothing:'Er staat nog niets in je agenda.',hereAt:p=>`Hier ben je ${p}.`,test:'Dag! Vandaag ben je de hele dag in het instituut. Nog drie keer slapen, en dan ben je bij Jeffrey thuis.'},
 es:{wholeF:p=>`Estás todo el día ${p}.`,pod:{vm:'Por la mañana',md:'Al mediodía',nm:'Por la tarde',av:'Por la noche'},podNow:k=>({vm:'Ahora es por la mañana.',md:'Ahora es mediodía.',nm:'Ahora es por la tarde.',av:'Ahora es de noche.'})[k],rideC:(c,n)=>`${c} ${n} viene a buscarte.`,rideSameC:(c,n)=>`${c} sales con ${n}.`,doC:(c,a)=>`${c} vas a ${a}.`,firstDo:a=>`Primero vas a ${a}.`,there:(a,m)=>m?`Allí primero vas a ${a}.`:`Allí vas a ${a}.`,begin:p=>`El día empieza ${p}.`,endC:(c,p,ag)=>`${c?c+', el':'Y el'} día termina ${ag?'otra vez ':''}${p}.`,connA:['Después','Luego','Cuando termines,','Y luego'],connP:['Después','Luego','Y después'],soon:'Luego',sleepAt:p=>`Esta noche duermes ${p}.`,hi:n=>n<720?'Buenos días':n<1200?'Hola':'Buenas noches',day:d=>`Hoy es ${d}.`,whole:(h,p)=>`${h} estás todo el día ${p}.`,nowAt:p=>`Ahora estás ${p}.`,nowDo:a=>`Ahora vas a ${a}.`,nextDo:a=>`Luego vas a ${a}.`,nextAt:(p,ag)=>`Luego estarás ${ag?'otra vez ':''}${p}.`,pick:(n,tm)=>tm?`A las ${tm} ${n} viene a buscarte.`:`${n} viene a buscarte.`,special:(n,now)=>now?`¡Hoy es ${n}!`:`Ese día es ${n}.`,untilS:(k,n)=>k==1?`Mañana es ${n}.`:`Faltan ${k} noches para ${n}.`,cancel:w=>`Atención: ${w} no se hace.`,timeNow:tm=>`Ahora son las ${tm}.`,wakeAt:tm=>`Te levantas a las ${tm}.`,sleepAtT:tm=>`A las ${tm} te vas a dormir.`,atT:(tm,p,ag)=>`A las ${tm} estás ${ag?'otra vez ':''}${p}.`,doT:(tm,a)=>`A las ${tm} vas a ${a}.`,before:p=>`Antes estabas ${p}.`,
  nightWith:n=>`${n} está contigo.`,sleepNow:'Ahora es hora de dormir. Dulces sueños.',count:(n,p)=>n==1?`Mañana estarás ${p}.`:`Faltan ${n} noches, y luego estarás ${p}.`,with:p=>`, con ${p}`,thenDay:'Ese día',conn:['Primero','Después','Luego','Y más tarde'],at:(c,p,ag)=>`${c} estás ${ag?'otra vez ':''}${p}.`,atPast:(c,p)=>`${c} estabas ${p}.`,doing:l=>`Vas a ${l}.`,and:'y',ride:(tm,n)=>`A las ${tm} ${n} viene a buscarte.`,rideSame:(tm,n)=>`A las ${tm} sales con ${n}.`,rideP:n=>`Después ${n} vino a buscarte.`,thenAt:(p,u)=>`Luego estás ${p}${u?`, hasta las ${u}`:''}.`,thenAtP:p=>`Luego estabas ${p}.`,after:(p,ag)=>`Después estás ${ag?'otra vez ':''}${p}.`,end:'Y por la noche, a dormir.',
  rel:(n,dn)=>n===0?'Hoy':n===1?'Mañana':n===-1?'Ayer':`El ${dn}`,head:(n,dn)=>n===0?`Hoy es ${dn}.`:n===1?`Mañana es ${dn}.`:n===-1?`Ayer fue ${dn}.`:n>1?`Faltan ${n} noches para el ${dn}.`:`Eso fue el ${dn}.`,nothing:'Todavía no hay nada en tu agenda.',hereAt:p=>`Aquí estás ${p}.`,test:'¡Hola! Hoy estás todo el día en el instituto. Faltan tres noches, y luego estarás en casa de Jeffrey.'},
@@ -450,7 +482,10 @@ function nextChange(from){const P=sleepPlace(from);for(let n=1;n<=14;n++){const 
 function countLine(from){const T=sp(),base=sleepPlace(from),c=nextChange(from);if(!c)return '';const p=slSay(c.place);
   if(c.n===1)return T.count(1,p);
   return T.nights&&base?T.nights(c.n,slSay(base),p):T.count(c.n,p)}
-const cancels=d=>itemsAll(d).filter(i=>i._off).map(i=>tag(sp().cancel(cap(what(i))),[i.id]));
+// something is off: say at once what there is in its place, if the family filled that in
+function cancelLines(i,d){const T=sp(),a=mins(i.start),on=itemsFor(d).filter(j=>mins(j.start)<mins(i.end)&&mins(j.end)>a),act=on.find(j=>j.act&&!isRide(j)&&mins(j.start)>=a),pl=on.filter(j=>j.place&&mins(j.start)<=a).pop()||on.find(j=>j.place);
+  return [tag(T.cancel(cap(what(i))),[i.id]),!T.instead?'':act?T.insteadDo(actSay(act.act)):pl&&pl.place!==i.place?T.instead(plSay(pl.place)):''].filter(Boolean)}
+const cancels=d=>itemsAll(d).filter(i=>i._off).flatMap(i=>cancelLines(i,d));
 const fullDay=(g,d)=>g.length===1&&g[0].place&&mins(g[0].start)<=wakeM(d)+60&&mins(g[0].end)>=sleepM(d)-60;
 const isHost=(stay,pid)=>!!stay&&!!pid&&(stay.people.includes(pid)||S.places[stay.place]?.owner===pid);
 // one ride, told from where she is: someone new comes to fetch her, or she leaves with her host
@@ -593,22 +628,21 @@ function sayItem(i){const T=sp(),p=plSay(i.place);
   if(!p&&i.act)return T.doing(actSay(i.act)).replace(/\.$/,withP([i.person],'')+'.');
   return [p?T.hereAt(p).replace(/\.$/,withP([i.person],p)+'.'):'',i.act?T.doing(actSay(i.act)):''].filter(Boolean).join(' ')}
 // short on purpose: which day, where she is now and what she does, the one next thing, where she sleeps, how many nights. The rest is told when she taps a day.
-function sayNow(){const T=sp(),td=today(),n=nowMin(),its=itemsFor(td),early=n<wakeM(),nm=S.cfg.name?' '+S.cfg.name:'';
-  // by day, a night nobody filled in is said out loud (not at bedtime: she is already there), and then nothing about later nights: that would sound like tonight
+function sayParts(){const T=sp(),td=today(),n=nowMin(),its=itemsFor(td),early=n<wakeM(),late=n>=sleepM(),nm=S.cfg.name?' '+S.cfg.name:'';
   const sleepL=d=>{const p=sleepPlace(d);return p?[T.sleepAt(slSay(p)),sayWho(d)]:[]};
-  if(early)return [`${T.hi(800)}${nm}!`,...sleepL(addD(td,-1)),T.sleepNow].filter(Boolean);
-  const out=[`${T.hi(n)}${nm}!`,T.day(t().days[td.getDay()])],count=sleepPlace(td)?countLine(td):'';
-  if(n>=sleepM())return [...out,...sleepL(td),T.sleepNow,count].filter(Boolean);
-  out.push(...itemsAll(td).filter(i=>i._off&&mins(i.end)>n).map(i=>tag(T.cancel(cap(what(i))),[i.id])));
+  if(early)return {hi:[`${T.hi(800)}${nm}!`],night:[...sleepL(addD(td,-1)),T.sleepNow]};
+  const hi=[`${T.hi(n)}${nm}!`,T.day(t().days[td.getDay()])],count=[sleepPlace(td)?countLine(td):''];
+  if(late)return {hi,night:[...sleepL(td),T.sleepNow],count};
+  const cancel=itemsAll(td).filter(i=>i._off&&mins(i.end)>n).flatMap(i=>cancelLines(i,td)),now=[];
   const {stay,doing,next,here,was}=curNext(),ps=plSay(here);
-  if(!its.length)out.push(T.nothing);
-  if(doing&&isRide(doing))out.push(T.nowDo(actSay(doing.act)).replace(/\.$/,withP(whoOf(doing),'')+'.'));
+  if(!its.length)now.push(T.nothing);
+  if(doing&&isRide(doing))now.push(T.nowDo(actSay(doing.act)).replace(/\.$/,withP(whoOf(doing),'')+'.'));
   else{const ppl=stay?whoOf(stay):[];
-    if(ps)out.push(T.nowAt(ps+withP(ppl,ps)));else if(was)out.push(T.before(plSay(was)));
-    if(doing&&actSay(doing.act))out.push(tag(T.nowDo(actSay(doing.act)).replace(/\.$/,withP(whoOf(doing).filter(id=>!ppl.includes(id)),ps)+'.'),[doing.id]))}
-  if(next)out.push(sayNext(next,its,here));
-  out.push(...(sleepPlace(td)||!its.length||!T.sleepOpen?sleepL(td):[T.sleepOpen]),count);
-  return out.filter(Boolean)}
+    if(ps)now.push(T.nowAt(ps+withP(ppl,ps)));else if(was)now.push(T.before(plSay(was)));
+    if(doing&&actSay(doing.act))now.push(tag(T.nowDo(actSay(doing.act)).replace(/\.$/,withP(whoOf(doing).filter(id=>!ppl.includes(id)),ps)+'.'),[doing.id]))}
+  // by day, a night nobody filled in is said out loud (not at bedtime: she is already there), and then nothing about later nights: that would sound like tonight
+  return {hi,cancel,now,next:next?[sayNext(next,its,here)]:[],night:sleepPlace(td)||!its.length||!T.sleepOpen?sleepL(td):[T.sleepOpen],count}}
+const sayNow=()=>{const p=sayParts();return [p.hi,p.cancel,p.now,p.next,p.night,p.count].flat().filter(Boolean)};
 // only the first thing that comes after now
 function sayNext(i,its,here){const T=sp(),ps=plSay(i.place),who=whoOf(i),a=actSay(i.act);
   if(isRide(i)){const g=segs(its),x=g.find(s=>s.ride&&s.items.includes(i)),told=T.bring?story(g,false,today()).find(l=>(LINEIDS[l]||[]).includes(i.id)):'';
@@ -636,6 +670,35 @@ function curNext(){const td=today(),its=itemsFor(td),n=nowMin(),on=its.filter(i=
   if(!here&&!past.length)here=sleepPlace(addD(td,-1));
   if(!here&&lastP&&!isRide(last)&&((next&&isRide(next))||(!its.some(i=>i.place&&mins(i.start)>n)&&sleepPlace(td)===lastP)))here=lastP;
   return {stay,doing,next,here,was:here?'':lastP}}
+// ---------- her first screen: NU, STRAKS, VANNACHT ----------
+const LABS={nl:['Nu','Straks','Vannacht'],es:['Ahora','Luego','Esta noche'],en:['Now','Next','Tonight']};
+function renderNu(){const td=today(),n=nowMin(),awake=n>=wakeM()&&n<sleepM(),nd=n<wakeM()?addD(td,-1):td,lab=LABS[S.cfg.lang]||LABS.nl,{stay,doing,next,here}=curNext(),its=itemsFor(td);
+  const card=(k,cls,l,pics,extra='')=>`<button class="nucard ${cls}" data-card="${k}" aria-label="${l}"><span class="lab">${l}</span>${extra}<span class="pics">${pics}</span></button>`;
+  const np=S.places[sleepPlace(nd)],night=(np?plTile(np)+ava(S.people[sleepWho(nd)]):awake?'<span class="qs">?</span>':'');
+  let cards='',num=1;
+  if(awake){
+    // someone already shown with the house is not shown twice
+    const hosts=stay?[...whoOf(stay),S.places[stay.place]?.owner]:[];
+    const cur=doing&&isRide(doing)?symsOf(doing):stay||doing?(stay?symsOf(stay):plTile(S.places[here]))+(doing&&doing!==stay?symsOf({...doing,person:hosts.includes(doing.person)?'':doing.person,also:(doing.also||[]).filter(x=>!hosts.includes(x))}):''):S.places[here]?plTile(S.places[here]):'<span class="tile" style="--pc:#fff">☀️</span>';
+    // the dots empty over the whole wait, from the last change to the next one
+    const end=next?mins(next.start):0,from=Math.max(wakeM(),...its.flatMap(i=>[mins(i.start),mins(i.end)]).filter(m=>m<=n)),on=next?Math.max(1,Math.ceil(8*(end-n)/Math.max(1,end-from))):0;
+    const wait=next?`<span class="wait" aria-hidden="true">${[...Array(8)].map((_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`:'';
+    cards=`<button class="nucard now1" data-card="now" aria-label="${lab[0]}"><span class="lab">${lab[0]}</span><span class="mark">${ava(meP(),'me')}</span><span class="pics">${cur}</span>${wait}</button>`;
+    if(next){const dest=isRide(next)?its.find(i=>i.place&&mins(i.start)>=mins(next.end)):null;num++;
+      cards+=card('next','',lab[1],symsOf(next)+(dest?`<span class="arr">➜</span>${plTile(S.places[dest.place])}`:''))}
+    if(np||its.length){num++;cards+=card('night','night1',lab[2],`<span class="ask">🌙</span>${night}`)}}
+  else cards=card('night','now1 night1',lab[2],`<span class="ask">🌙</span>${night}`);
+  // one moon for every night of this stay: slept ones are faded, then the place she goes to
+  const base=sleepPlace(nd),nc=base?nextChange(nd):null;let gone=0;if(nc)while(gone<6&&sleepPlace(addD(nd,-1-gone))===base)gone++;
+  const left=nc?Math.max(1,nc.n-Math.round((nd-td)/864e5)):0;
+  const strip=nc?`<button class="stay" data-card="count" aria-label="${lab[2]}">${plTile(S.places[base])}${'<span class="m gone">🌙</span>'.repeat(gone)}${'<span class="m">🌙</span>'.repeat(Math.min(left,10))}<span class="arr">➜</span>${plTile(S.places[nc.place])}</button>`:'<span class="stay" style="visibility:hidden"></span>';
+  $('#nu').innerHTML=`<div class="nuh" style="${awake?cv(td):'--c:#2b2760;--k:#fff'}">${ava(meP(),'me')}<span class="dn">${cap(t().days[td.getDay()])}</span>${S.canWrite?`<button class="edit holdbtn" data-hold="home" aria-label="Voor de familie (ingedrukt houden)" title="${t().holdHint}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>👪</button>`:''}<button class="spk${speaking?' talk':''}" data-card="all" aria-label="Voorlezen">🔊</button></div>
+    <div class="nuc ${num===1?'one':num===2?'two':''}">${cards}</div>
+    <div class="nuf">${strip}<button class="toWk" id="toWk" aria-label="De week">${[1,2,3,4,5,6,0].map(i=>`<i style="--c:${(S.cfg.colors||DEFCOL)[i]}"></i>`).join('')}</button></div>`;
+  $('#toNu').innerHTML=ava(meP(),'me')}
+let wkIdle=0;const weekView=on=>{document.body.classList.toggle('week',on);clearTimeout(wkIdle);if(on){S.scrolled=false;S.wk=0;if(S.role==='viewer')wkIdle=setTimeout(()=>{$('#dayOv').classList.remove('on');weekView(false)},120000)}render();scrollTo(0,0)};
+function sayCard(k){if(k==='all'){speak(sayNow());return}const p=sayParts(),l=(k==='now'?[...(p.cancel||[]),...(p.now||[])]:p[k]||[]).filter(Boolean);if(!l.length)return;
+  document.querySelectorAll('.saying').forEach(x=>x.classList.remove('saying'));$(`#nu [data-card="${k}"]`)?.classList.add('saying');speak(l,true)}
 function render(){const T=t(),td=today();
   document.documentElement.lang=S.cfg.lang||'nl';
   // now strip: me · where/what now · → next
@@ -658,6 +721,7 @@ function render(){const T=t(),td=today();
   {const sb=$('#season'),se=SEAS[season(td)];sb.textContent=se[0];sb.dataset.say=T.seasonS(se[T.ai-1]);sb.setAttribute('aria-label',se[T.ai-1])}
   $('#dots').innerHTML=[-1,0,1,2].map(k=>`<span class="${k===S.wk?'on':''}"></span>`).join('');
   let hasT=false;
+  if($('#nu')){const sy=$('.saying')?.dataset.card;renderNu();if(sy&&speaking)$(`#nu [data-card="${sy}"]`)?.classList.add('saying')}
   $('#board').innerHTML=[...Array(7)].map((_,i)=>{const d=addD(base,i),k=key(d),its=itemsAll(d),isT=k===key(td),mp=S.places[mainPlace(d)];if(isT)hasT=true;
     let lastP='',lastPl=mp?.id||'',nm=nowMin(),placed=false;const st=its.map(x=>{const pl=S.places[x.place],p=S.people[x.person];
       const a=x.act?`<span style="--pc:${ACT[x.act]?.[1]||'#fff'}">${esc(x.act)}</span>`:'';
@@ -677,34 +741,25 @@ function render(){const T=t(),td=today();
   if($('#dayOv').classList.contains('on'))openDay(S.open);
   if($('#edOv').classList.contains('on')){if(typing())S.edDirty=true;else renderEd()}
 }
-// day ribbon
-const PX=1.5;
-function openDay(k){S.open=k;const d=parse(k),T=t(),its=itemsAll(d),w=wakeM(d),s=sleepM(d),isT=k===key(today()),n=nowMin();
-  // time scale with room for short blocks: a block never gets smaller than MINH, and the hours stretch with it
-  const MINH=72,GAP=8,cl=m=>Math.max(w,Math.min(s,m)),pts=[...new Set([w,s,...its.flatMap(i=>[cl(mins(i.start)),cl(mins(i.end))])])].sort((a,b)=>a-b),pos=[70];
-  for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],tight=its.some(i=>cl(mins(i.start))===a&&cl(mins(i.end))===b);pos[k]=pos[k-1]+Math.max((b-a)*PX,tight?MINH+GAP:0)}
-  const y=m=>{m=cl(m);let k=pts.findIndex(p=>p>=m);if(k<=0)return pos[0];return pos[k-1]+(pos[k]-pos[k-1])*(m-pts[k-1])/(pts[k]-pts[k-1])};
-  let hrs='';for(let h=Math.ceil(w/60);h*60<=s;h++)if(h!==12&&h!==18)hrs+=`<div class="hr" style="top:${y(h*60)}px"><b>${pad(h)}:00</b></div>`;
-  hrs+=[[720,'🌤️ '+cap(PART_NAME.mi)],[1080,'🌆 '+cap(PART_NAME.av)]].filter(([m])=>m>w&&m<s).map(([m,l])=>`<div class="dp" style="top:${y(m)-2}px"><b>${l.replace(' ','<br>')}</b></div>`).join('');
-  const wP=S.places[wakePlace(d)],nP=S.places[sleepPlace(d)],opn=S.canWrite&&d>=today()?openParts(d):[],ob2={mo:[w,720],mi:[720,1080],av:[1080,s],dag:[w,s]};
-  const opnH=opn.filter(o=>ob2[o.p]).map(o=>{const [a,b]=ob2[o.p];return `<div class="opn" style="top:${y(a)+6}px;height:${Math.max(60,y(b)-y(a)-12)}px">❓ ${cap(PART_NAME[o.p])}: ${OPENWHY[o.why]}</div>`}).join('');
-  const blocks=its.map(i=>{const a=mins(i.start),b=mins(i.end),top=y(a),hgt=Math.max(MINH,y(b)-top-GAP);
-    const cls=i._off?' off'+(hgt<90?' short':''):(isT&&b<=n?' done':'')+(isT&&a<=n&&n<b?' cur':'')+(d<today()?' done':'')+(hgt<90?' short':'');
-    return `<button class="blk${cls}" style="top:${top}px;height:${hgt}px;--pc:${colOf(i)}" data-id="${esc(i.id)}" data-say="${esc(i._off?sp().cancel(cap(what(i))):sayItem(i))}"><span class="in"><span class="syms">${symsOf(i)}</span><span class="meta"><b>${esc(i.start)} – ${esc(i.end)}${i.star?' ⭐':''}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</span></span></button>`}).join('');
-  const bot=Math.max(y(s),...its.map(i=>{const t0=y(mins(i.start));return t0+Math.max(MINH,y(mins(i.end))-t0-GAP)})),H=bot+100;
-  const line=isT&&n>=w&&n<=s?`<div class="nowline" id="nowline" style="top:${y(n)}px">${ava(meP(),'me')}</div>`:'';
-  $('#daySheet').innerHTML=`<div class="sheet-h"><div class="dayhead" style="${cv(d)}"><b>${cap(T.days[d.getDay()])}</b><span>${d.getDate()} ${T.mon[d.getMonth()]}</span></div><button class="spk${speaking?' talk':''}" data-spkday="${k}" aria-label="Voorlezen">🔊</button>${S.canWrite?`<button class="edbtn holdbtn" data-hold="plan:${k}" aria-label="${T.planDay}" title="${T.holdHint}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>✏️</button>`:''}<button class="close" data-x="day" aria-label="${T.close}">✕</button></div>
-
-  <div class="tl" style="height:${H}px"><div class="endcap" style="top:0">☀️${wP?plTile(wP):''}<em>${cap(PART_NAME.mo)}</em></div>${hrs}${opnH}${its.length?blocks:''}<div class="endcap" style="top:${bot+14}px">🌙${opn.some(o=>o.p==='ni'||o.p==='dag')?'<span class="tile qm" style="--pc:#c62828">❓</span>':nP?plTile(nP)+ava(S.people[sleepWho(d)]):''}<em>${cap(PART_NAME.ni)}</em></div>${line}</div>${(()=>{const ns=S.notes.filter(x=>x.day===k);return ns.length?`<div class="hnotes"><h4>📝 ${T.dayNotes}</h4>${ns.map(msgHTML).join('')}</div>`:''})()}`;
-  if(!$('#dayOv').classList.contains('on')){$('#dayOv').classList.add('on');
-    requestAnimationFrame(()=>{const el=$('#nowline')||$('#daySheet .blk.cur');if(el)el.scrollIntoView({block:'center'})})}
+// one day as big pictures in order, first to last. Clock times, notes and gaps are only for the family.
+function openDay(k){S.open=k;const d=parse(k),T=t(),its=itemsAll(d),isT=k===key(today()),n=nowMin(),past=d<today(),fam=S.canWrite;
+  const wP=S.places[wakePlace(d)],nP=S.places[sleepPlace(d)],opn=fam&&!past?openParts(d):[],arr='<div class="dnarr" aria-hidden="true">▼</div>';
+  const cur=isT?its.filter(i=>!i._off&&mins(i.start)<=n&&n<mins(i.end)).pop():null;
+  const rows=its.map(i=>{const dn=past||(isT&&mins(i.end)<=n);
+    return `<button class="step blk2${i._off?' off':''}${dn?' done':''}${i===cur?' cur':''}" style="--pc:${colOf(i)}" data-id="${esc(i.id)}" data-say="${esc(i._off?cancelLines(i,d).join(' '):sayItem(i))}">${i===cur?ava(meP(),'me'):''}${symsOf(i)}${i._off?'<span class="x">✕</span>':''}${i.star?'<span style="font-size:44px">⭐</span>':''}${fam?`<span class="meta"><b>${esc(i.start)} – ${esc(i.end)}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</span>`:''}</button>`});
+  const say=x=>`data-say="${esc(x)}"`,p0=wP&&PT.wake?PT.wake(PT.lab.mo,plSay(wP.id)):'';
+  rows.unshift(`<button class="step${past||(isT&&n>=(its.length?mins(its[0].start):720))?' done':''}" ${say(p0)}><span class="tile" style="--pc:#fff">☀️</span>${wP?plTile(wP):''}</button>`);
+  rows.push(`<button class="step nt" ${say(nP?PT.nightKnown(PT.lab.ni,slSay(nP.id)):'')}><span class="tile" style="--pc:#3b3780">🌙</span>${nP?plTile(nP)+ava(S.people[sleepWho(d)]):past?'':'<span class="qs">?</span>'}</button>`);
+  $('#daySheet').innerHTML=`<div class="sheet-h"><div class="dayhead" style="${cv(d)}"><b>${cap(T.days[d.getDay()])}</b><span>${d.getDate()} ${T.mon[d.getMonth()]}</span></div><button class="spk${speaking?' talk':''}" data-spkday="${k}" aria-label="Voorlezen">🔊</button>${fam?`<button class="edbtn holdbtn" data-hold="plan:${k}" aria-label="${T.planDay}" title="${T.holdHint}"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/></svg>✏️</button>`:''}<button class="close" data-x="day" aria-label="${T.close}">✕</button></div>
+  ${opn.length?`<p class="note" style="color:light-dark(#b3261e,#ffb4ab)">❓ ${opn.map(o=>cap(PART_NAME[o.p])+': '+OPENWHY[o.why]).join(' · ')}</p>`:''}<div class="steps">${rows.join(arr)}</div>${fam?(()=>{const ns=S.notes.filter(x=>x.day===k);return ns.length?`<div class="hnotes" style="margin-inline-start:0"><h4>📝 ${T.dayNotes}</h4>${ns.map(msgHTML).join('')}</div>`:''})():''}`;
+  if(!$('#dayOv').classList.contains('on')){$('#dayOv').classList.add('on');requestAnimationFrame(()=>$('#daySheet .cur')?.scrollIntoView({block:'center'}))}
 }
 // speech (helps her: tap a box or block to hear it)
 let tts=null,speaking=false,voices=[];
 const LANG=()=>({nl:'nl-BE',es:'es-ES',en:'en-GB'}[S.cfg.lang||'nl']);
 const CLAUDE_VOICES=['buttery','airy','rounded','glassy'];
-const hl=ids=>{document.querySelectorAll('.blk.say').forEach(b=>b.classList.remove('say'));(ids||[]).forEach(id=>document.querySelector('.blk[data-id="'+id+'"]')?.classList.add('say'))};
-function talkUI(on){if(!on)hl([]);speaking=on;document.querySelectorAll('.spk').forEach(b=>b.classList.toggle('talk',on))}
+const hl=ids=>{document.querySelectorAll('.blk2.say').forEach(b=>b.classList.remove('say'));(ids||[]).forEach(id=>document.querySelector('.blk2[data-id="'+id+'"]')?.classList.add('say'))};
+function talkUI(on){if(!on){hl([]);document.querySelectorAll('.saying').forEach(x=>x.classList.remove('saying'))}speaking=on;document.querySelectorAll('.spk').forEach(b=>b.classList.toggle('talk',on))}
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith((S.cfg.lang||'nl').slice(0,2)))
   // best-sounding first: Belgian, then voices named natural / premium / enhanced / Google
   .sort((a,b)=>sc(b)-sc(a))}catch(e){voices=[]}}
@@ -746,9 +801,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#edSheet'))return;
   const x=e.target.closest('[data-x]');if(x){$('#'+x.dataset.x+'Ov').classList.remove('on');return}
   if(e.target.closest('#spkNow')){speak(sayNow());return}
+  if(e.target.closest('#toWk')){stopTalk();weekView(true);return}
+  if(e.target.closest('#toNu')){stopTalk();weekView(false);return}
+  const cd=e.target.closest('[data-card]');if(cd){sayCard(cd.dataset.card);return}
   const sd=e.target.closest('[data-spkday]');if(sd){speak(sayDay(parse(sd.dataset.spkday)));return}
   const sx=e.target.closest('.special');if(sx){speak(sx.dataset.say,true);return}
-  const b=e.target.closest('.blk');if(b){speak(b.dataset.say,true);return}
+  const b=e.target.closest('.step');if(b){if(b.dataset.say)speak(b.dataset.say,true);return}
   const dd=e.target.closest('[data-day]');if(dd){openDay(dd.dataset.day);speak(sayDay(parse(dd.dataset.day)),true);return}
 });
 for(const id of ['dayOv','edOv'])$('#'+id).addEventListener('click',e=>{if(e.target.id===id)e.currentTarget.classList.remove('on')});
@@ -1363,7 +1421,7 @@ const FB={apiKey:"AIzaSyDnz1i5xpoNL34Bzqy0TeHBYy8-7FPaez4",authDomain:"agenda-de
 })();
 
 // self-update: every device checks for a newer Bijtje and reloads when nobody is busy
-const BUILD='2026-12-23-1';
+const BUILD='2026-12-23-2';
 // GitHub Pages dates the page at every publication, so a forgotten BUILD number no longer keeps a tablet on the old version
 const newer=r=>{const a=Date.parse(r.headers.get('last-modified')||''),b=Date.parse(document.lastModified);return a>b+1000?String(a):''};
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
